@@ -1,0 +1,44 @@
+# Dependencies, caches, and generated output
+node_modules/
+.npm-cache/
+dist/
+build/
+coverage/
+playwright-report/
+test-results/
+test-artifacts/
+frontend/public/ocr/
+
+# Local configuration and credentials (keep safe templates)
+.env
+.env.*
+!.env.example
+!.env.*.example
+.aws/
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Python environments and runtime files
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+*.db
+*.sqlite
+*.sqlite3
+
+# Local tools and operating system files
+.agents/
+.codex/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log

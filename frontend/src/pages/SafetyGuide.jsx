@@ -1,0 +1,10 @@
+import { useState } from 'react';
+import { Landmark, Smartphone, BriefcaseBusiness, Gift, MessageCircle, Globe, KeyRound, ChevronDown, ShieldCheck, Phone, ExternalLink, AlertTriangle } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { PageHeader, Reveal } from '../components/UI';
+
+const guides = [['Bank',Landmark],['UPI',Smartphone],['Job',BriefcaseBusiness],['Lottery',Gift],['WhatsApp',MessageCircle],['Phishing',Globe],['OTP',KeyRound]];
+export default function SafetyGuide() {
+  const { t } = useTranslation(); const [expanded,setExpanded] = useState('Bank');
+  return <div className="page-enter"><PageHeader title={t('safetyTitle')} description={t('safetySubtitle')} eyebrow={t('safetyGuide')} /><div className="guide-grid">{guides.map(([key,Icon],i) => <Reveal key={key} className={`panel guide-card ${expanded === key ? 'expanded':''}`} delay={i%3*.03}><button className="guide-toggle" aria-expanded={expanded === key} aria-controls={`guide-${key}`} onClick={() => setExpanded(expanded === key ? null:key)}><span className="guide-icon"><Icon size={24} strokeWidth={1.5} /></span><h2>{t(`guide${key}`)}</h2><ChevronDown size={18} /></button><p className="guide-intro">{t(`guide${key}Desc`)}</p>{expanded === key && <div className="guide-details" id={`guide-${key}`}><h3><AlertTriangle size={14} />{t('warningSigns')}</h3><p>{t(`guide${key}Signs`)}</p><h3><ShieldCheck size={14} />{t('stayProtected')}</h3><p>{t(`guide${key}Advice`)}</p></div>}</Reveal>)}</div><section className="report-help"><span className="help-icon"><ShieldCheck size={32} strokeWidth={1.4} /></span><div><p className="eyebrow">{t('officialResource')}</p><h2>{t('needHelp')}</h2><p>{t('helpDesc')}</p><div className="help-actions"><a className="button primary small" href="tel:1930"><Phone size={15} />{t('call1930')}</a><a className="button secondary small" href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">{t('reportCybercrime')}<ExternalLink size={14} /></a></div></div></section></div>;
+}

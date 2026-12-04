@@ -1,0 +1,39 @@
+{
+  "name": "scamshield-ai-frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/prepare-ocr.mjs",
+    "dev": "vite --host 127.0.0.1",
+    "prebuild": "node scripts/prepare-ocr.mjs",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "pretest:browser": "node scripts/prepare-ocr.mjs",
+    "test:browser": "playwright test",
+    "pretest:api": "node scripts/prepare-ocr.mjs",
+    "test:api": "node scripts/test-api.mjs",
+    "test": "node --test tests/*.test.js"
+  },
+  "dependencies": {
+    "@tailwindcss/vite": "^4.1.0",
+    "axios": "^1.13.0",
+    "framer-motion": "^12.0.0",
+    "i18next": "^25.0.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": "^16.0.0",
+    "react-router-dom": "^7.0.0",
+    "recharts": "^3.0.0",
+    "tailwindcss": "^4.1.0",
+    "tesseract.js": "^6.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.56.0",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/kan": "^1.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "vite": "^7.0.0"
+  }
+}

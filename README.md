@@ -136,4 +136,6 @@ Set `TEST_MONGODB_URI` to a dedicated test replica set/Atlas identity for persis
 
 For separate **Vercel** projects rooted at `frontend/` and `backend/`, use the [Vercel deployment guide](docs/vercel_deployment.md). The native FastAPI entrypoint reuses the existing app; production frontend calls use relative `/api` forwarding. Safe environment templates, bounded MongoDB pools and a deployment URL check are prepared. The actual backend URL must replace the explicit rewrite placeholder before deploying. See the [Vercel verification record](docs/vercel_verification.md) for the checks and remaining hosted verification. AWS credentials are not required for the rule-based demonstration.
 
+For GitHub red checks, follow the [Actions troubleshooting steps](docs/github_actions.md). CI uses a TLS-enabled disposable MongoDB replica set with a validated test CA, preserving the same production TLS requirements tested against Atlas.
+
 Known limits include absent live AWS verification, weak measured fallback detection, synthetic-only Kannada evidence, heuristic masking/language recognition, in-flight cloud cancellation limits, untested production infrastructure and future account recovery/MFA. No security certification, complete prompt-injection protection or free-cloud guarantee is claimed.

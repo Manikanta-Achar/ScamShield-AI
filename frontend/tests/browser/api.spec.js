@@ -186,6 +186,7 @@ test('profile updates persist and dashboard counts only canonical saved reports'
   await page.getByRole('link',{name:'Privacy center',exact:true}).first().click();
   await page.getByRole('button',{name:'Delete saved scan history',exact:true}).click();
   await page.getByRole('dialog').getByRole('button',{name:'Delete',exact:true}).click();
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   expect(bulkClears).toBe(1);
   await page.getByRole('link',{name:'Overview',exact:true}).first().click();
   await expect(page.locator('.stat-total strong')).toHaveText('0');

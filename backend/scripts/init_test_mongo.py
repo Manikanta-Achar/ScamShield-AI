@@ -1,16 +1,20 @@
 """Initialize only the dedicated loopback test replica set; never point this at Atlas."""
 
 import asyncio
+import os
 
 from pymongo import AsyncMongoClient
 from pymongo.errors import OperationFailure, PyMongoError
 
 
 async def main():
+    ca_file = os.environ.get("TEST_MONGO_CA_FILE")
+    tls_options = {"tls": True, "tlsCAFile": ca_file} if ca_file else {}
     async with AsyncMongoClient(
         "mongodb://127.0.0.1:27019/?directConnection=true",
         serverSelectionTimeoutMS=1000,
         connectTimeoutMS=1000,
+        **tls_options,
     ) as client:
         for _ in range(60):
             try:

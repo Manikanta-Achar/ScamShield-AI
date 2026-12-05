@@ -15,8 +15,8 @@ jobs:
       run:
         working-directory: frontend
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           cache: npm
@@ -31,11 +31,9 @@ jobs:
   backend:
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    env:
-      TEST_MONGODB_URI: mongodb://127.0.0.1:27019/?replicaSet=scamshieldtest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.14'
           cache: pip
@@ -44,7 +42,18 @@ jobs:
       - run: python -m pip install -r backend/requirements-ai.txt
       - run: python -m pip install -r backend/requirements-evaluation.txt
       - run: python -m pip check
-      - run: docker run --detach --name scamshield-test-mongo --publish 127.0.0.1:27019:27019 mongo:8.0 --port 27019 --replSet scamshieldtest --bind_ip_all
+      - name: Prepare a validated TLS certificate for the test database
+        run: python backend/scripts/prepare_test_mongo_tls.py --github-env
+      - name: Start the dedicated TLS test replica set
+        run: |
+          chmod 755 "$TEST_MONGO_TLS_DIR"
+          docker run --rm --volume "$TEST_MONGO_TLS_DIR:/certs" --entrypoint sh mongo:8.0 -c 'chown mongodb:mongodb /certs/server.pem && chmod 600 /certs/server.pem'
+          docker run --detach --name scamshield-test-mongo \
+            --publish 127.0.0.1:27019:27019 \
+            --volume "$TEST_MONGO_TLS_DIR:/certs:ro" \
+            mongo:8.0 --port 27019 --replSet scamshieldtest --bind_ip_all \
+            --tlsMode requireTLS --tlsCertificateKeyFile /certs/server.pem \
+            --tlsCAFile /certs/ca.crt --tlsAllowConnectionsWithoutCertificates
       - run: python backend/scripts/init_test_mongo.py
       - run: python -m ruff check --config backend/pyproject.toml backend evaluation
       - run: python backend/scripts/check_repository.py
@@ -54,6 +63,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: docker build --build-arg INSTALL_AI=true -t scamshield-backend-ci backend
       - run: docker build -t scamshield-frontend-ci frontend

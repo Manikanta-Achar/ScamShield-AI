@@ -1,0 +1,10 @@
+.env
+.env.*
+node_modules/
+dist/
+.vercel/
+test-results/
+test-artifacts/
+playwright-report/
+tests/
+*.log

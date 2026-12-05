@@ -1,0 +1,17 @@
+.env
+.env.*
+venv/
+.venv/
+.local/
+.vercel/
+tests/
+scripts/
+__pycache__/
+**/__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.log
+requirements-dev.txt
+requirements-evaluation.txt
+requirements-ai.txt

@@ -56,6 +56,13 @@ def test_production_requires_secure_cookies_and_restricted_hosts():
         Settings(_env_file=None, app_env="production", jwt_secret=secrets.token_urlsafe(64))
 
 
+@pytest.mark.parametrize("hosts", [[], ["*"], ["*.vercel.app"]])
+def test_production_rejects_missing_or_wildcard_hosts(hosts):
+    with pytest.raises(ValidationError, match="explicit production ALLOWED_HOSTS"):
+        Settings(_env_file=None, app_env="production", frontend_url="https://frontend.example.com",
+                 cookie_secure=True, allowed_hosts=hosts)
+
+
 @pytest.mark.parametrize(
     "query",
     [

@@ -1,8 +1,12 @@
 import axios from 'axios';
+import { apiEndpointPath, developmentApiRoot, productionApiRoot } from '../utils/apiConfig';
 
-export const isConfigured = Boolean(import.meta.env.VITE_API_BASE_URL?.trim());
+const baseURL = import.meta.env.PROD
+  ? productionApiRoot(import.meta.env.VITE_API_URL)
+  : developmentApiRoot(import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL);
+export const isConfigured = Boolean(baseURL);
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL?.replace(/\/$/, '') || '',
+  baseURL,
   timeout: 45000,
   withCredentials: true,
   headers: { 'Content-Type': 'application/json' },
@@ -22,6 +26,7 @@ async function loadCSRF() {
 }
 api.interceptors.request.use(async config => {
   if (!isConfigured) return Promise.reject(new Error('apiNotConfigured'));
+  config.url = apiEndpointPath(config.url);
   if (!['get', 'head', 'options'].includes((config.method || 'get').toLowerCase())) {
     if (!csrfToken) await loadCSRF();
     config.headers.set('X-CSRFToken', csrfToken);
@@ -29,8 +34,9 @@ api.interceptors.request.use(async config => {
   return config;
 });
 api.interceptors.response.use(response => {
+  if (response.headers['content-type']?.includes('text/html')) throw new Error('apiUnavailable');
   if (typeof response.data?.csrf_token === 'string') csrfToken = response.data.csrf_token;
-  if (response.config.url === '/api/auth/logout') csrfToken = '';
+  if (response.config.url === '/auth/logout') csrfToken = '';
   return response;
 }, async error => {
   const config = error.config;

@@ -24,6 +24,7 @@ class Settings(BaseSettings):
     mongodb_uri: SecretStr = SecretStr("")
     mongodb_db_name: str = Field("scamshield", pattern=r"^[A-Za-z0-9_-]{1,63}$")
     database_timeout_ms: int = Field(5000, ge=100, le=30000)
+    mongodb_max_pool_size: int = Field(50, ge=1, le=50)
     jwt_secret: SecretStr = SecretStr("")
     jwt_algorithm: Literal["HS256"] = "HS256"
     jwt_expire_minutes: int = Field(30, ge=1, le=60)
@@ -85,7 +86,11 @@ class Settings(BaseSettings):
         if self.app_env == "production":
             if not self.cookie_secure or origin.scheme != "https":
                 raise ValueError("Production requires HTTPS and Secure cookies")
-            if "*" in self.allowed_hosts or self.allowed_hosts == ["localhost", "127.0.0.1", "testserver"]:
+            if (
+                not self.allowed_hosts
+                or any("*" in host for host in self.allowed_hosts)
+                or self.allowed_hosts == ["localhost", "127.0.0.1", "testserver"]
+            ):
                 raise ValueError("Configure explicit production ALLOWED_HOSTS")
         return self
 

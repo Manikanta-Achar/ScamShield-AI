@@ -1,5 +1,7 @@
 """Real PyMongo asynchronous persistence; there is no in-memory runtime fallback."""
 
+import asyncio
+
 from pymongo import ASCENDING, DESCENDING, AsyncMongoClient
 from pymongo.asynchronous.database import AsyncDatabase
 from pymongo.errors import ConfigurationError, OperationFailure, ServerSelectionTimeoutError
@@ -58,21 +60,34 @@ class Database:
         self.settings = settings
         self.client: AsyncMongoClient | None = None
         self.db: AsyncDatabase | None = None
+        self._connect_lock = asyncio.Lock()
 
     async def connect(self) -> None:
-        self.client = AsyncMongoClient(
-            self.settings.mongodb_uri.get_secret_value(),
-            serverSelectionTimeoutMS=self.settings.database_timeout_ms,
-            connectTimeoutMS=self.settings.database_timeout_ms,
-            socketTimeoutMS=self.settings.database_timeout_ms,
-            timeoutMS=self.settings.database_timeout_ms,
-            maxPoolSize=50,
-            tz_aware=True,
-            appname="ScamShield-AI",
-        )
-        self.db = self.client[self.settings.mongodb_db_name]
-        await self.client.admin.command("ping")
-        await self.ensure_indexes()
+        # Native ASGI lifespan owns one pool per warm process/event loop. Repeated
+        # startup callers share initialization; nothing is initialized per request.
+        async with self._connect_lock:
+            if self.client is not None:
+                return
+            self.client = AsyncMongoClient(
+                self.settings.mongodb_uri.get_secret_value(),
+                serverSelectionTimeoutMS=self.settings.database_timeout_ms,
+                connectTimeoutMS=self.settings.database_timeout_ms,
+                socketTimeoutMS=self.settings.database_timeout_ms,
+                timeoutMS=self.settings.database_timeout_ms,
+                waitQueueTimeoutMS=self.settings.database_timeout_ms,
+                maxPoolSize=self.settings.mongodb_max_pool_size,
+                minPoolSize=0,
+                maxIdleTimeMS=60000,
+                tz_aware=True,
+                appname="ScamShield-AI",
+            )
+            self.db = self.client[self.settings.mongodb_db_name]
+            try:
+                await self.client.admin.command("ping")
+                await self.ensure_indexes()
+            except BaseException:
+                await self.close()
+                raise
 
     async def ensure_indexes(self) -> None:
         db = self.db

@@ -1,6 +1,24 @@
 import { test, expect } from '@playwright/test';
 
 // Real FastAPI and MongoDB integration: no request interception or fabricated responses.
+test('production API forwarding keeps JSON separate from SPA deep links', async ({ page }) => {
+  test.skip(process.env.LIVE_PRODUCTION_FRONTEND !== 'true', 'Uses the built static frontend and local API proxy.');
+  const health = await page.request.get('/api/health');
+  expect(health.status()).toBe(200);
+  expect(health.headers()['content-type']).toContain('application/json');
+  expect((await health.json()).capabilities.bedrock).toBe('disabled');
+  const missing = await page.request.get('/api/nonexistent-route');
+  expect(missing.status()).toBe(404);
+  expect(missing.headers()['content-type']).toContain('application/json');
+  const deepLink = await page.goto('/app/history');
+  expect(deepLink.status()).toBe(200);
+  expect(deepLink.headers()['content-security-policy']).toContain("worker-src 'self' blob:");
+  expect(deepLink.headers()['x-content-type-options']).toBe('nosniff');
+  await expect(page).toHaveURL('/login');
+  await page.reload();
+  await expect(page.getByRole('button',{name:'Log in',exact:true})).toBeVisible();
+});
+
 test('save consent enables storage, persists the report, and synchronizes Privacy center', async ({ page }) => {
   test.skip(!process.env.LIVE_API_BASE_URL || process.env.LIVE_REPORT_STORAGE === 'false', 'Requires a local backend with optional storage available.');
   const api = process.env.LIVE_API_BASE_URL;

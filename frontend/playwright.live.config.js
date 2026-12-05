@@ -11,7 +11,7 @@ export default defineConfig({
   timeout: 60000,
   use: { ...base.use, baseURL: frontendURL },
   webServer: {
-    command: `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${frontendPort} --strictPort`,
+    command: process.env.LIVE_PRODUCTION_FRONTEND === 'true' ? 'node scripts/serve-production-test.mjs' : `node node_modules/vite/bin/vite.js --host 127.0.0.1 --port ${frontendPort} --strictPort`,
     url: frontendURL,
     reuseExistingServer: Boolean(process.env.LIVE_FRONTEND_URL),
     timeout: 60000,

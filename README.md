@@ -59,7 +59,7 @@ docs/                     API, privacy, deployment, results and completion repor
 
 ## Local setup
 
-Use the existing `backend/venv` on Windows with Python 3.14.5. CI targets Python 3.12 and Node.js 24. Preserve existing `.env` files; create configuration from blank templates only for a new checkout. Never put credentials in `VITE_*` variables.
+Use the existing `backend/venv` on Windows with Python 3.14.5. CI and the Vercel preparation target Python 3.14 and Node.js 24. Preserve existing `.env` files; create configuration from blank templates only for a new checkout. Never put credentials in `VITE_*` variables.
 
 ```powershell
 # From the repository root; optional AI/evaluation requirements keep core pins.
@@ -130,8 +130,10 @@ npm run build
 npm audit
 ```
 
-Set `TEST_MONGODB_URI` to a dedicated test replica set/Atlas identity for persistence tests; fixtures create and remove uniquely named disposable databases. Otherwise integration tests are explicitly skipped. All AWS automated tests block/stub network transport. Local verification includes **158 backend tests**, seven frontend unit checks, six browser regressions, seven API browser tests, an expanded real Chrome-to-FastAPI-to-Atlas flow and a focused real storage-consent/save/reload check. These are functional/security checks, not detection-accuracy measurements. GitHub Actions prepares unit/browser/audit and container-build checks; hosted CI was not run from this workspace.
+Set `TEST_MONGODB_URI` to a dedicated test replica set/Atlas identity for persistence tests; fixtures create and remove uniquely named disposable databases. Otherwise integration tests are explicitly skipped. All AWS automated tests block/stub network transport. Latest local verification includes **165 backend tests**, eleven frontend unit checks, six browser regressions, seven API browser tests and three real production-bundle/HTTP/Atlas browser flows, with targeted CSP/OCR checks. These are functional/security checks, not detection-accuracy measurements. See the [Vercel verification record](docs/vercel_verification.md). GitHub Actions prepares unit/browser/audit and container-build checks; hosted CI was not run from this workspace.
 
 `docker-compose.yml` is for local development. `compose.production.yml`, `.env.production.example`, frontend/backend Dockerfiles and a private Nginx proxy prepare a same-origin production layout with no published backend/database port. [Deployment and production checklist](docs/deployment.md) and [Cloudflare guide](docs/cloudflare_deployment.md) cover TLS, restricted hosts/CORS, proxy headers, secret injection, plan capabilities, origin protection and release gates. Docker is unavailable here, so container runtime verification and public deployment remain external work. No DNS, public services or paid infrastructure were changed.
+
+For separate **Vercel** projects rooted at `frontend/` and `backend/`, use the [Vercel deployment guide](docs/vercel_deployment.md). The native FastAPI entrypoint reuses the existing app; production frontend calls use relative `/api` forwarding. Safe environment templates, bounded MongoDB pools and a deployment URL check are prepared. The actual backend URL must replace the explicit rewrite placeholder before deploying. See the [Vercel verification record](docs/vercel_verification.md) for the checks and remaining hosted verification. AWS credentials are not required for the rule-based demonstration.
 
 Known limits include absent live AWS verification, weak measured fallback detection, synthetic-only Kannada evidence, heuristic masking/language recognition, in-flight cloud cancellation limits, untested production infrastructure and future account recovery/MFA. No security certification, complete prompt-injection protection or free-cloud guarantee is claimed.

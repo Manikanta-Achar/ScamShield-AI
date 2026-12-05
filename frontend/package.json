@@ -8,6 +8,8 @@
     "dev": "vite --host 127.0.0.1",
     "prebuild": "node scripts/prepare-ocr.mjs",
     "build": "vite build",
+    "build:vercel": "node scripts/check-vercel-config.mjs && npm run build",
+    "configure:vercel": "node scripts/configure-vercel.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "pretest:browser": "node scripts/prepare-ocr.mjs",
     "test:browser": "playwright test",
@@ -15,6 +17,9 @@
     "test:api": "node scripts/test-api.mjs",
     "test:live": "playwright test --config playwright.live.config.js",
     "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": "24.x"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.0",

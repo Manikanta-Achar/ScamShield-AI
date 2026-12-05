@@ -44,7 +44,7 @@ Browser tests use installed Google Chrome and start or reuse Vite on port 5173. 
 
 ## API integration
 
-For a new local checkout, copy `.env.example` to `.env.local` and set `VITE_API_URL=http://localhost:8000/api`. An existing `VITE_API_BASE_URL=http://localhost:8000` remains supported; preserve existing local configuration. Restart Vite after changes. Public values must never contain secrets. Production always uses the relative `/api` root and rejects absolute `VITE_API_URL` values. Existing service paths are normalized once, preventing `/api/api/...`. No AWS APIs are called directly from the browser.
+For a new local checkout, copy `.env.example` to `.env.local` and set `VITE_API_URL=http://localhost:8000/api`. An existing `VITE_API_BASE_URL=http://localhost:8000` remains supported; preserve existing local configuration. Restart Vite after changes. Public values must never contain secrets. Production always uses the relative `/api` root and ignores both local API environment variables. A stale absolute `VITE_API_URL` produces an informational build warning. Existing service paths are normalized once, preventing `/api/api/...`. No AWS APIs are called directly from the browser.
 
 For Vercel, follow the [two-project deployment guide](../docs/vercel_deployment.md). Set `VITE_API_URL=/api` and `VITE_APP_NAME=ScamShield AI`. Run `npm run configure:vercel --` followed by the actual backend HTTPS origin, review/commit `vercel.json`, then use `npm run build:vercel` and output `dist`. The deployment build intentionally rejects the initial placeholder backend URL. A normal `npm run build` can verify source before projects exist. See the [verification record](../docs/vercel_verification.md).
 

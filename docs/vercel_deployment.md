@@ -141,9 +141,9 @@ VITE_API_URL=/api
 VITE_APP_NAME=ScamShield AI
 ```
 
-Never put MongoDB credentials, JWT secrets, VirusTotal keys or AWS credentials in `VITE_*`. Production defaults to `/api` and ignores the legacy local `VITE_API_BASE_URL`. Development supports either `VITE_API_URL=http://localhost:8000/api` or the existing local `VITE_API_BASE_URL=http://localhost:8000`; the private local file is preserved. An absolute production `VITE_API_URL` is rejected. Existing service `/api/...` paths are normalized once, so requests do not become `/api/api/...`.
+Never put MongoDB credentials, JWT secrets, VirusTotal keys or AWS credentials in `VITE_*`. Production always uses `/api` and ignores both `VITE_API_URL` and the legacy local `VITE_API_BASE_URL`. Development supports either `VITE_API_URL=http://localhost:8000/api` or the existing local `VITE_API_BASE_URL=http://localhost:8000`; the private local file is preserved. A stale absolute production `VITE_API_URL` produces an informational warning without affecting the build or browser API origin. Existing service `/api/...` paths are normalized once, so requests do not become `/api/api/...`.
 
-If the build reports **Production VITE_API_URL must be /api**, edit the **frontend** project's Environment Variables: Name `VITE_API_URL`, Value `/api`, Environment **Production**. Save and create a new production deployment. Do not enter the backend's absolute URL in that value; the committed API rewrite already contains it. Environment changes do not update existing deployments. [Vercel environment variable management](https://vercel.com/docs/environment-variables/managing-environment-variables).
+If the build reports **Production VITE_API_URL must be /api**, that deployment is using the older source. Deploy the latest `main` commit: the corrected build always uses `/api` and accepts an existing absolute API environment setting. You may set the **frontend** project's Production `VITE_API_URL` to `/api` for clarity. The committed API rewrite contains the actual backend address. Environment changes do not update existing deployments. [Vercel environment variable management](https://vercel.com/docs/environment-variables/managing-environment-variables).
 
 After the backend's actual domain is assigned, configure the rewrite **locally, before committing/deploying the frontend**, from `frontend/`:
 

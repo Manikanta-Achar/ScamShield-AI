@@ -15,8 +15,9 @@ from app.middleware.rate_limiter import RateLimiter
 
 
 def test_native_entrypoint_reuses_existing_app():
-    from app.main import app
     from main import app as entrypoint
+
+    from app.main import app
 
     assert entrypoint is app
 

@@ -1,12 +1,27 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { apiEndpointPath, developmentApiRoot, productionApiRoot } from '../src/utils/apiConfig.js';
 import { backendOrigin, validateVercelConfig } from '../scripts/vercel-config.mjs';
 
-test('production uses a relative API and rejects cross-origin API settings', () => {
-  for (const value of ['', '/api', '/api/']) assert.equal(productionApiRoot(value), '/api');
-  for (const value of ['http://localhost:8000', 'https://backend.example.com/api', '/api/api']) assert.throws(() => productionApiRoot(value));
+test('production always uses the same-origin API despite stale environment settings', () => {
+  for (const value of ['', '/api', '/api/', 'http://localhost:8000', 'https://backend.example.com/api', '/api/api']) {
+    assert.equal(productionApiRoot(value), '/api');
+    assert.equal(new URL(productionApiRoot(value) + apiEndpointPath('/api/auth/login'), 'https://frontend.example.com').href, 'https://frontend.example.com/api/auth/login');
+  }
+});
+
+test('Vercel preflight accepts a stale API value without logging its contents', () => {
+  const result = spawnSync(process.execPath, [fileURLToPath(new URL('../scripts/check-vercel-config.mjs', import.meta.url))], {
+    env: { ...process.env, VITE_API_URL: 'https://obsolete.example.com/api?token=test-only-private-value' },
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stderr, /Production uses \/api/);
+  assert.match(result.stdout, /API forwarding configuration is ready/);
+  assert.doesNotMatch(result.stdout + result.stderr, /test-only-private-value|obsolete\.example\.com/);
 });
 
 test('local API origins and legacy configuration normalize without duplicate prefixes', () => {

@@ -9,11 +9,9 @@ try {
   process.exit(1);
 }
 
-try {
-  productionApiRoot(process.env.VITE_API_URL);
-} catch (error) {
-  console.error(`${error.message}\nIn the frontend Vercel project, set the Production environment variable VITE_API_URL to /api, then redeploy. The backend URL belongs in vercel.json's API rewrite. See docs/vercel_deployment.md.`);
-  process.exit(1);
+const configuredApi = process.env.VITE_API_URL?.trim().replace(/\/+$/, '');
+if (configuredApi && configuredApi !== productionApiRoot()) {
+  console.warn('Production uses /api and ignores VITE_API_URL. The backend address is configured in vercel.json; local development still uses VITE_API_URL.');
 }
 
 console.log('Vercel API forwarding configuration is ready.');

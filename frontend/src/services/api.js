@@ -2,7 +2,7 @@ import axios from 'axios';
 import { apiEndpointPath, developmentApiRoot, productionApiRoot } from '../utils/apiConfig';
 
 const baseURL = import.meta.env.PROD
-  ? productionApiRoot(import.meta.env.VITE_API_URL)
+  ? productionApiRoot()
   : developmentApiRoot(import.meta.env.VITE_API_URL || import.meta.env.VITE_API_BASE_URL);
 export const isConfigured = Boolean(baseURL);
 const api = axios.create({

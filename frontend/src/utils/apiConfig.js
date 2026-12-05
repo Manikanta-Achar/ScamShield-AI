@@ -1,8 +1,6 @@
 // Services keep their existing /api paths. Axios uses one normalized API root.
-export function productionApiRoot(value = '') {
-  if (value.trim() && value.trim().replace(/\/+$/, '') !== '/api') {
-    throw new Error('Production VITE_API_URL must be /api. Configure the backend in vercel.json.');
-  }
+export function productionApiRoot() {
+  // Production requests stay on the frontend origin; Vercel forwards /api.
   return '/api';
 }
 

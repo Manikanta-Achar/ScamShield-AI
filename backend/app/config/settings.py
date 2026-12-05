@@ -1,5 +1,7 @@
 """Environment-only configuration. No credentials are generated or persisted here."""
 
+import os
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -122,6 +124,21 @@ class Settings(BaseSettings):
                 options.get(key) == ["true"] for key in ("tls", "ssl")
             ):
                 raise ValueError("Production MongoDB connections require explicit TLS or an SRV URI")
+
+    def request_hosts(self) -> list[str]:
+        """Include exact platform-assigned domains, never request-supplied headers."""
+        hosts = list(self.allowed_hosts)
+        if os.getenv("VERCEL") != "1" or os.getenv("VERCEL_ENV") not in {"production", "preview"}:
+            return hosts
+        hostname_pattern = (
+            r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+"
+            r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
+        )
+        for name in ("VERCEL_PROJECT_PRODUCTION_URL", "VERCEL_URL"):
+            hostname = os.getenv(name, "").lower()
+            if re.fullmatch(hostname_pattern, hostname, flags=re.ASCII) and hostname not in hosts:
+                hosts.append(hostname)
+        return hosts
 
 
 @lru_cache

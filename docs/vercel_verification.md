@@ -39,3 +39,11 @@ The fix adds all 13 existing direct runtime pins to `[project].dependencies`, cr
 Local verification used a separate fresh uv environment containing 27 installed core/transitive packages, with no Strands/Boto3/evaluation libraries. The actual native entrypoint imported with `httpx==0.29.0`. A disposable Atlas-backed HTTP server in that environment returned 200 for `/`, `/api/health` and `/api/ready`; real synthetic registration/login, a genuine local rule-based scan and account deletion succeeded. Two regressions cover an omitted `httpx` manifest entry and an unavailable HTTP-client import. The existing virtual environment and operator `.env` were preserved.
 
 Frontend forwarding now uses the supplied actual backend origin. The corrected source still requires Vercel redeployment and public endpoint verification; local success does not establish that the old failing hosted function has been replaced.
+
+## Follow-up: production host rejection
+
+After the dependency fix, the public root, health and readiness URLs returned HTTP 400 `Invalid host header` rather than the import crash. The operator reported updating `ALLOWED_HOSTS` and redeploying, but read-only public checks still observed that rejection. The previous dependency-fix GitHub run passed all four jobs (backend, frontend, containers and native-runtime).
+
+The backend now supplements the explicit allowlist with exact `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL` hostnames when Vercel system variables identify a production or preview deployment. It does not trust forwarded/request headers, enable wildcard hosts, or recognize another Vercel project's hostname. Non-Vercel/local operation retains the configured host list. System variables must be enabled in the Vercel project; additional custom domains still use explicit configuration.
+
+The targeted deployment/configuration suite passed **38 tests**, with two database integration tests deliberately excluded from this hostname-only check. Ten new cases cover assigned production/preview domains, all three public endpoints, rejection of unrelated hosts and spoofed forwarded-host headers, local behavior, and malformed platform metadata. Readiness in these hostname tests uses a stubbed database ping; they do not establish a live database connection. Public verification remains required after deployment.

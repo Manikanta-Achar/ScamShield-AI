@@ -15,11 +15,73 @@ from app.middleware.rate_limiter import RateLimiter
 
 
 def test_native_entrypoint_reuses_existing_app():
+    from app.main import app
     from main import app as entrypoint
 
-    from app.main import app
-
     assert entrypoint is app
+
+
+@pytest.mark.parametrize("environment", ["production", "preview"])
+async def test_vercel_domains_work_without_matching_manual_hosts(settings, monkeypatch, environment):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_ENV", environment)
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "scam-shield-ai-smoky.vercel.app")
+    monkeypatch.setenv("VERCEL_URL", "scam-shield-fixture-manikanta21.vercel.app")
+    settings = settings.model_copy(update={
+        "app_env": "production",
+        "cookie_secure": True,
+        "frontend_url": "https://frontend.example.com",
+        "allowed_hosts": ["configured.example.com"],
+    })
+    database = AsyncMock(spec=Database)
+    database.ping.return_value = True
+    app = create_app(settings, database=database)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        assert (await client.get("https://configured.example.com/")).status_code == 200
+        for hostname in ("scam-shield-ai-smoky.vercel.app", "scam-shield-fixture-manikanta21.vercel.app"):
+            for path in ("/", "/api/health", "/api/ready"):
+                response = await client.get("https://" + hostname + path)
+                assert response.status_code == 200
+        for hostname in ("unrelated-project.vercel.app", "untrusted.example.com"):
+            response = await client.get(
+                "https://" + hostname + "/api/health",
+                headers={"X-Forwarded-Host": "scam-shield-ai-smoky.vercel.app"},
+            )
+            assert response.status_code == 400
+    assert settings.allowed_hosts == ["configured.example.com"]
+
+
+@pytest.mark.parametrize("platform", ["", "0", "1"])
+async def test_platform_host_metadata_requires_vercel_deployment(settings, monkeypatch, platform):
+    monkeypatch.setenv("VERCEL", platform)
+    monkeypatch.setenv("VERCEL_ENV", "development" if platform == "1" else "production")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", "untrusted.example.com")
+    monkeypatch.setenv("VERCEL_URL", "untrusted.example.com")
+    app = create_app(settings)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        assert (await client.get("https://untrusted.example.com/")).status_code == 400
+        assert (await client.get("http://localhost/")).status_code == 200
+
+
+@pytest.mark.parametrize(
+    "hostname",
+    [
+        "*.vercel.app",
+        "https://untrusted.example.com",
+        "a.example.com/path",
+        "a.example.com:443",
+        "a.example.com,other.example.com",
+    ],
+)
+async def test_malformed_platform_hosts_do_not_relax_host_validation(settings, monkeypatch, hostname):
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_ENV", "production")
+    monkeypatch.setenv("VERCEL_PROJECT_PRODUCTION_URL", hostname)
+    monkeypatch.delenv("VERCEL_URL", raising=False)
+    app = create_app(settings)
+    async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app)) as client:
+        assert (await client.get("https://untrusted.example.com/")).status_code == 400
+        assert (await client.get("https://unrelated-project.vercel.app/")).status_code == 400
 
 
 async def test_pool_initialization_is_shared_and_bounded(settings, monkeypatch):

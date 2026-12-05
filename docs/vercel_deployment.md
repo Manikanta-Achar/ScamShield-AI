@@ -60,6 +60,8 @@ Set `MONGODB_URI` privately to your existing verified Atlas URI. Set `JWT_SECRET
 
 Replace `FRONTEND_PROJECT_URL` with the **hostname assigned to the frontend** and `BACKEND_PROJECT_URL` with the **hostname assigned to the backend**. `FRONTEND_URL` includes `https://`; entries in `ALLOWED_HOSTS` are JSON hostname strings without a scheme, path, or wildcard. Include any exact backend deployment hostname you intend to test directly, or use the stable backend production alias.
 
+On Vercel, enable **Settings -> Environment Variables -> Enable access to System Environment Variables**. When `VERCEL=1` and `VERCEL_ENV` is `production` or `preview`, the backend also accepts the exact hostnames from `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL`. This covers the assigned production alias and current deployment URL without allowing other Vercel projects. Request headers never expand this list. Keep explicit `ALLOWED_HOSTS` for any additional custom/frontend domains and for non-Vercel hosting. [Vercel system variable reference](https://vercel.com/docs/environment-variables/system-environment-variables).
+
 ```dotenv
 APP_NAME=ScamShield-AI
 APP_ENV=production
@@ -232,7 +234,7 @@ Keep the deployed backend reachable by the frontend rewrite. Vercel Deployment P
 | `ModuleNotFoundError: httpx` or another core package | Deploy the commit with `[project].dependencies` and `uv.lock`; root `backend`; automatic Python install; repository Build Command `python scripts/check_runtime_dependencies.py`; redeploy with the old build cache disabled |
 | Function import/`get_logger` error | Use the committed core pins together; clear stale build cache after correcting dependencies; do not patch installed packages or upgrade telemetry independently |
 | Startup/readiness fails | Privately verify URI/password/authSource, Atlas egress access, replica set, index permissions and limits. Preserve TLS certificate verification |
-| `Invalid host header` / HTTP 400 | Put exact assigned frontend/backend hostnames in JSON `ALLOWED_HOSTS`, including the hostname used for a direct test; redeploy |
+| `Invalid host header` / HTTP 400 | Deploy the latest source, enable Vercel system environment variables, and check that the production domain points to that deployment. Additional domains need exact JSON `ALLOWED_HOSTS`; redeploy after environment changes |
 | Login or CSRF HTTP 403 | Exact HTTPS `FRONTEND_URL`, Secure host-only cookies, original `/api` forwarding, credentials and fresh CSRF token; empty `ORIGIN_VERIFY_SECRET` unless a real proxy supplies it |
 | `/api/api/...`, 404 or HTML API response | `VITE_API_URL=/api`; first rewrite preserves exactly one `/api`; backend uses `/api` routes; check Deployment Protection and placeholder guard |
 | React refresh 404 | Keep the SPA catch-all after the API rule; Vite output is `dist` |

@@ -73,7 +73,7 @@ def create_app(settings: Settings | None = None, *, database=None, agent=None) -
         user_routes.router,
     ):
         application.include_router(router)
-    application.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.allowed_hosts)
+    application.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.request_hosts())
     application.add_middleware(SecurityMiddleware, settings=settings)
     application.add_middleware(
         CORSMiddleware,

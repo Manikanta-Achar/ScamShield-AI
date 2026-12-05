@@ -1,5 +1,29 @@
 import { test, expect } from '@playwright/test';
 
+test('registration identifies a rejected website origin instead of reporting a connection outage', async ({ page }) => {
+  let registrations = 0;
+  await page.route('**/api/**', async route => {
+    const request = route.request(), path = new URL(request.url()).pathname;
+    if (path === '/api/auth/csrf') return route.fulfill({ status: 200, json: { csrf_token: 'test-only-csrf-token' } });
+    if (path === '/api/auth/register') {
+      registrations += 1;
+      expect(request.method()).toBe('POST');
+      expect(request.postDataJSON().password).toBe('River!Cedar4827');
+      return route.fulfill({ status: 403, json: { detail: 'Origin is not allowed' } });
+    }
+    return route.fulfill({ status: 401, json: { detail: 'Unauthorized' } });
+  });
+  await page.goto('/register');
+  await page.getByLabel('Full name').fill('Synthetic Tester');
+  await page.getByLabel('Email address').fill('synthetic@example.com');
+  await page.getByLabel('Password', { exact: true }).fill('River!Cedar4827');
+  await page.getByLabel('Confirm password').fill('River!Cedar4827');
+  await page.getByRole('button', { name: 'Create account', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Account access is not configured for this website. Please contact the site owner.');
+  expect(registrations).toBe(1);
+  await expect(page).toHaveURL('/register');
+});
+
 // These are test-only HTTP fixtures. Runtime code contains no fake authentication.
 test('authenticated scan transmits only masked text, honors cloud/storage consent, and saves by consent',async ({page}) => {
   let authenticated = false, storageEnabled = false;

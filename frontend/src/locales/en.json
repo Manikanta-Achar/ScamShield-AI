@@ -114,6 +114,7 @@
   "success": "Done",
   "error": "Something went wrong",
   "apiUnavailable": "The service is unavailable. Check your connection or try again later.",
+  "authOriginNotAllowed": "Account access is not configured for this website. Please contact the site owner.",
   "apiNotConfigured": "A backend is not configured. Set VITE_API_BASE_URL to connect, or explore the demo.",
   "requestTimeout": "The request timed out. Please try again.",
   "sessionExpired": "Your session has expired. Log in again.",

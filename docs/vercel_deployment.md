@@ -58,6 +58,18 @@ Use **backend Project Settings -> Environment Variables**, scoped to Production.
 
 Set `MONGODB_URI` privately to your existing verified Atlas URI. Set `JWT_SECRET` privately to a strong random secret of at least 48 characters with at least 16 distinct characters; keep it consistent across instances and ordinary redeployments. Do not paste either into chat, screenshots, logs, frontend variables, or Git. Preserve the local `backend/.env`.
 
+The confirmed frontend is `https://scam-shield-ai-mrj7.vercel.app` and backend is `https://scam-shield-ai-smoky.vercel.app`. The safe backend template now contains these public domains. For these projects, configure the **backend Production** environment with:
+
+```dotenv
+APP_ENV=production
+FRONTEND_URL=https://scam-shield-ai-mrj7.vercel.app
+COOKIE_SECURE=true
+COOKIE_SAMESITE=lax
+ALLOWED_HOSTS=["scam-shield-ai-smoky.vercel.app","scam-shield-ai-mrj7.vercel.app"]
+```
+
+`FRONTEND_URL` is the browser's origin, without `/register` or another page path. A healthy `/api/ready` does not imply registration is permitted: the backend separately checks the POST request's `Origin`. A mismatched value returns 403 `Origin is not allowed` and a CORS preflight returns 400 `Disallowed CORS origin`. After saving changes, redeploy the backend and verify that its production domain points to that new deployment. Updating only the frontend project does not configure the backend function.
+
 Replace `FRONTEND_PROJECT_URL` with the **hostname assigned to the frontend** and `BACKEND_PROJECT_URL` with the **hostname assigned to the backend**. `FRONTEND_URL` includes `https://`; entries in `ALLOWED_HOSTS` are JSON hostname strings without a scheme, path, or wildcard. Include any exact backend deployment hostname you intend to test directly, or use the stable backend production alias.
 
 On Vercel, enable **Settings -> Environment Variables -> Enable access to System Environment Variables**. When `VERCEL=1` and `VERCEL_ENV` is `production` or `preview`, the backend also accepts the exact hostnames from `VERCEL_PROJECT_PRODUCTION_URL` and `VERCEL_URL`. This covers the assigned production alias and current deployment URL without allowing other Vercel projects. Request headers never expand this list. Keep explicit `ALLOWED_HOSTS` for any additional custom/frontend domains and for non-Vercel hosting. [Vercel system variable reference](https://vercel.com/docs/environment-variables/system-environment-variables).

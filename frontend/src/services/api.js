@@ -59,6 +59,7 @@ export function apiError(error) {
   if (error?.message === 'apiNotConfigured') return 'apiNotConfigured';
   if (error?.code === 'ECONNABORTED') return 'requestTimeout';
   if (error?.response?.status === 401) return 'sessionExpired';
+  if (error?.response?.status === 403 && error.response.data?.detail === 'Origin is not allowed') return 'authOriginNotAllowed';
   if (error?.response?.status === 403 && error.response.data?.detail === 'Report storage is disabled by the operator') return 'storageUnavailable';
   if (error?.response?.status === 429) return 'rateLimited';
   if (error?.response?.status === 503 && error.response.headers?.['x-analysis-status'] === 'UNAVAILABLE') return 'aiServiceUnavailable';

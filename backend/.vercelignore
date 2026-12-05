@@ -5,7 +5,8 @@ venv/
 .local/
 .vercel/
 tests/
-scripts/
+scripts/*
+!scripts/check_runtime_dependencies.py
 __pycache__/
 **/__pycache__/
 *.py[cod]

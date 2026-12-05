@@ -1,5 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "buildCommand": "python scripts/check_runtime_dependencies.py",
   "functions": {
     "main.py": {
       "maxDuration": 60,

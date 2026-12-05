@@ -14,6 +14,8 @@ cd backend
 
 For a new checkout, create `venv` with `python -m venv venv` and create your own ignored `.env` from the blank template. Preserve an existing `.env`; do not overwrite it. Set `MONGODB_URI` and `JWT_SECRET`; the secret must have at least 48 characters. No real credentials are included in source files. Configure Atlas network access, an application-scoped database account, and TLS. The application validates configuration and creates indexes before serving requests; database initialization failures produce sanitized diagnostics and stop startup. The `.env` path is resolved relative to the backend directory rather than the shell's current directory.
 
+Native Vercel builds use the explicit 13 pinned core dependencies in `pyproject.toml` and their `uv.lock`. Keep them aligned with `requirements.txt`; `python scripts/check_runtime_dependencies.py` verifies both manifests, installed versions, critical imports and the telemetry API. This build check prevents shipping a function missing `httpx` or another required core package. A dedicated CI job installs a clean core-only uv environment and imports the native entrypoint. Optional AI/evaluation dependencies remain separate.
+
 ```powershell
 .\venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-access-log --no-proxy-headers
 ```

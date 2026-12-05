@@ -1,6 +1,6 @@
 # ScamShield AI: two Vercel projects
 
-Prepared on 5 December 2026. No Vercel projects or deployed URLs have been supplied. The backend destination in `frontend/vercel.json` is an explicit placeholder, not a working endpoint. No deployment, paid service, AWS inference, or GitHub push is performed by this preparation.
+Prepared on 5 December 2026. The supplied backend origin is `https://scam-shield-ai-smoky.vercel.app`; frontend API forwarding now targets it. The initial deployment reported a missing `httpx` package. The source fix declares and locks all core dependencies and checks imports before deployment. Redeploy the corrected source and verify health/readiness before using the public application. No AWS inference or paid infrastructure is required.
 
 The demonstration runs with genuine rules and no AWS credentials. Detection quality remains limited as measured in the [performance report](model_performance_report.md). Rule results remain labelled **Rule-Based Analysis**.
 
@@ -20,12 +20,12 @@ Browser: frontend production domain
 | Framework preset | FastAPI | Vite |
 | Runtime | Python **3.14**, from `.python-version` | Node.js **24.x**, from `package.json` |
 | Entrypoint | `main.py` re-exports `app.main.app` | `index.html` / Vite |
-| Install | Native Python dependency discovery; `requirements.txt` | `npm ci --include=dev` |
-| Build | Automatic/native; no custom Uvicorn start command | `npm run build:vercel` |
+| Install | Native uv installation from `pyproject.toml` and `uv.lock` | `npm ci --include=dev` |
+| Build | `python scripts/check_runtime_dependencies.py` from `vercel.json` | `npm run build:vercel` |
 | Output Directory | Leave native/default; do not set `dist` | `dist` |
 | Function setting | `main.py`: `maxDuration=60` | Static frontend; external API rewrite |
 
-The entrypoint reuses the existing app. The local command `python -m uvicorn app.main:app --app-dir backend` remains valid. There are no legacy `@vercel/python` builders, competing `routes`, adapter-created apps, or user-managed persistent server commands. Native Vercel handles the ASGI lifecycle. [Vercel FastAPI support](https://vercel.com/docs/frameworks/backend/fastapi), [Python runtime](https://vercel.com/docs/functions/runtimes/python).
+The entrypoint reuses the existing app. The local command `python -m uvicorn app.main:app --app-dir backend` remains valid. There are no legacy `@vercel/python` builders, competing `routes`, adapter-created apps, or user-managed persistent server commands. Native Vercel handles the ASGI lifecycle. Use the automatic Python installer; clear an old custom Install Command override. The short Build Command verifies package versions/imports and the telemetry API, without connecting to MongoDB or AWS. [Vercel FastAPI support](https://vercel.com/docs/frameworks/backend/fastapi), [Python runtime](https://vercel.com/docs/functions/runtimes/python).
 
 ## 1. Review and upload to GitHub
 
@@ -162,7 +162,7 @@ The committed starting structure is:
 }
 ```
 
-`BACKEND_PROJECT_URL` must be replaced. The API rule comes first and preserves the prefix. React Router deep links fall back to `index.html`; unknown API paths must return backend JSON 404s. API caching is explicitly disabled, including for externally rewritten responses. Static security headers preserve local OCR worker/WASM support while restricting scripts, framing and other capabilities. [Vercel rewrites](https://vercel.com/docs/routing/rewrites).
+The displayed `BACKEND_PROJECT_URL` is the template placeholder; the repository's current configuration already uses the supplied actual backend origin. The API rule comes first and preserves the prefix. React Router deep links fall back to `index.html`; unknown API paths must return backend JSON 404s. API caching is explicitly disabled, including for externally rewritten responses. Static security headers preserve local OCR worker/WASM support while restricting scripts, framing and other capabilities. [Vercel rewrites](https://vercel.com/docs/routing/rewrites).
 
 Use Node 24, `npm ci --include=dev`, `npm run build:vercel`, and `dist`. `prebuild` copies the locally served English/Kannada OCR assets. Do not upload virtual environments, `node_modules`, local test output, or raw screenshots. A normal `npm run build` can validate source before URLs are assigned; the deployment-specific command intentionally rejects an unresolved backend placeholder.
 
@@ -176,7 +176,7 @@ Original images remain in the browser for OCR. Reviewed text is masked again by 
 
 ## 7. Local verification and repeatable production-bundle smoke test
 
-Core runtime packages remain pinned, including FastAPI `0.165.1`, Starlette `1.10.0` and OpenTelemetry API `1.45.3`; the previous `get_logger` compatibility fix is preserved. The deploy uses only `requirements.txt`, without Pandas, scikit-learn, Matplotlib or the optional AI SDKs. Linux CPython 3.14 wheels were resolved/downloaded from PyPI; a hosted Vercel Linux invocation still needs verification after deployment.
+Core runtime packages remain pinned, including FastAPI `0.165.1`, Starlette `1.10.0` and OpenTelemetry API `1.45.3`; the previous `get_logger` compatibility fix is preserved. Native deployment installs the explicit `[project].dependencies` from `pyproject.toml`, with `uv.lock` fixing the transitive resolution. The same 13 direct pins remain in `requirements.txt` for existing local/Docker commands; the build check rejects drift between the manifests. Pandas, scikit-learn, Matplotlib and optional AI SDKs are excluded from the native core environment. Linux CPython 3.14 wheels were resolved/downloaded from PyPI; a hosted Vercel Linux invocation still needs verification after redeployment.
 
 From the repository root, basic checks:
 
@@ -229,6 +229,7 @@ Keep the deployed backend reachable by the frontend rewrite. Vercel Deployment P
 | Symptom | Check and resolution |
 | --- | --- |
 | Framework/entrypoint not found | Root is `backend`; Python 3.14; `[tool.vercel].entrypoint="main:app"`; existing `main.py` export; no old builders/routes overrides |
+| `ModuleNotFoundError: httpx` or another core package | Deploy the commit with `[project].dependencies` and `uv.lock`; root `backend`; automatic Python install; repository Build Command `python scripts/check_runtime_dependencies.py`; redeploy with the old build cache disabled |
 | Function import/`get_logger` error | Use the committed core pins together; clear stale build cache after correcting dependencies; do not patch installed packages or upgrade telemetry independently |
 | Startup/readiness fails | Privately verify URI/password/authSource, Atlas egress access, replica set, index permissions and limits. Preserve TLS certificate verification |
 | `Invalid host header` / HTTP 400 | Put exact assigned frontend/backend hostnames in JSON `ALLOWED_HOSTS`, including the hostname used for a direct test; redeploy |
@@ -242,7 +243,7 @@ Keep the deployed backend reachable by the frontend rewrite. Vercel Deployment P
 
 ## 10. Limits and remaining manual release work
 
-No Vercel projects have been created here. Actual project URLs, private backend variables, Atlas egress authorization, authorized GitHub upload, both deployments, and public-domain smoke checks remain manual. A local build/test is not proof of a successful hosted release.
+The backend origin has been supplied and configured for API forwarding. The operator still controls Vercel settings, private variables, Atlas egress authorization, backend/frontend redeployment and public-domain smoke checks. A local build/test is not proof of a successful hosted release.
 
 Vercel's documented standard Python bundle ceiling is 500 MB; a separately enabled Large Functions beta exists, but this project does not need it. The function deadline is capped here at 60 seconds, with a 30-second application request bound. Plan-level compute, requests, transfer, build and account quotas still apply. Hobby is for eligible personal/noncommercial use, not guaranteed free unlimited production. Verify current terms in [function limits](https://vercel.com/docs/functions/limitations), [duration settings](https://vercel.com/docs/functions/configuring-functions/duration) and [Hobby plan](https://vercel.com/docs/plans/hobby).
 

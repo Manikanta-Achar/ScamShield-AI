@@ -18,9 +18,9 @@ The frontend regression now waits for the deletion confirmation dialog to close 
 1. Open [ScamShield-AI on GitHub](https://github.com/Manikanta-Achar/ScamShield-AI).
 2. Select **Actions**, then **ScamShield CI**.
 3. Open the latest run for the CI fix commit. Older failed runs remain visible as history.
-4. Wait for **frontend**, **backend**, and **containers** to finish with green checks.
+4. Wait for **frontend**, **backend**, **containers**, and **native-runtime** to finish with green checks.
 5. If a check fails, open that job and expand its red step. Copy its error lines without credentials. The commit title alone is not an error message.
 
-The workflow runs frontend unit checks/build/audit, Chrome regressions and API browser checks; backend dependency checks, TLS MongoDB initialization, Ruff, credential scanning, the full real-MongoDB test suite and the vulnerability audit; and frontend/backend container builds.
+The workflow runs frontend unit checks/build/audit, Chrome regressions and API browser checks; backend dependency checks, TLS MongoDB initialization, Ruff, credential scanning, the full real-MongoDB test suite and the vulnerability audit; frontend/backend container builds; and a fresh locked uv core installation with runtime-import verification. The native-runtime job specifically guards against a deployed function missing `httpx` or another dependency.
 
 After the latest GitHub checks pass, continue with the [separate Vercel deployment guide](vercel_deployment.md). The marked backend URL in `frontend/vercel.json` still needs the actual backend deployment origin before a frontend Vercel deployment. That configuration guard is separate from GitHub CI, which validates source with `npm run build`.

@@ -66,3 +66,19 @@ jobs:
       - uses: actions/checkout@v7
       - run: docker build --build-arg INSTALL_AI=true -t scamshield-backend-ci backend
       - run: docker build -t scamshield-frontend-ci frontend
+  native-runtime:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - run: python -m pip install uv==0.13.13
+      - run: uv sync --locked --no-dev
+      - run: uv run --no-sync python scripts/check_runtime_dependencies.py
+      - name: Import the native entrypoint with core dependencies only
+        run: uv run --no-sync python -c "from main import app; assert app.state.agent is None; print('Native FastAPI entrypoint imports without AWS SDKs')"

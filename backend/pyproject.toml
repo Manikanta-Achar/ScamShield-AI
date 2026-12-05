@@ -1,3 +1,24 @@
+[project]
+name = "scamshield-ai-backend"
+version = "1.0.0"
+description = "Privacy-conscious FastAPI scam analysis with optional cloud inference"
+requires-python = ">=3.12,<3.15"
+dependencies = [
+    "fastapi==0.165.1",
+    "starlette==1.10.0",
+    "opentelemetry-api==1.45.3",
+    "uvicorn==0.55.0",
+    "pymongo==4.20.2",
+    "pydantic==2.14.4",
+    "pydantic-settings==2.16.4",
+    "PyJWT==2.15.1",
+    "argon2-cffi==25.1.0",
+    "httpx==0.29.0",
+    "python-dotenv==1.2.4",
+    "email-validator==2.4.0",
+    "idna==3.21",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

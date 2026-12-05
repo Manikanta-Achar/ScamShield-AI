@@ -132,8 +132,10 @@ test('English and Kannada workspace pages fit mobile and tablet widths',async ({
 test('OCR extracts an uploaded image locally and never uploads the screenshot',async ({page}) => {
   test.setTimeout(120000);
   const apiRequests=[];
-  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/')) apiRequests.push(request);});
   await demo(page);
+  // Authentication bootstrap may contact the configured backend before entering demo.
+  // Capture the image-selection/OCR interval itself; it must perform zero API requests.
+  page.on('request',request=>{if(new URL(request.url()).pathname.startsWith('/api/')) apiRequests.push(request);});
   await page.getByRole('link',{name:'Screenshot scanner',exact:true}).click();
   const image=await page.evaluate(()=>{const canvas=document.createElement('canvas');canvas.width=1000;canvas.height=220;const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,1000,220);ctx.fillStyle='black';ctx.font='40px Arial';ctx.fillText('Never share your OTP or password.',35,85);ctx.fillText('Verify the request with your bank.',35,150);return canvas.toDataURL('image/png').split(',')[1];});
   await page.locator('input[type=file]').setInputFiles({name:'ocr-test.png',mimeType:'image/png',buffer:Buffer.from(image,'base64')});

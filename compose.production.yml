@@ -1,0 +1,71 @@
+# Private origin preparation only: does not provision cloud services, DNS or TLS.
+# docker compose --env-file .env.production -f compose.production.yml up --build -d
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_AI: ${INSTALL_AI:-true}
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=32m,mode=1777"]
+    environment:
+      APP_ENV: production
+      MONGODB_URI: ${MONGODB_URI:?Supply a restricted Atlas URI outside Git}
+      MONGODB_DB_NAME: ${MONGODB_DB_NAME:-scamshield}
+      JWT_SECRET: ${JWT_SECRET:?Supply a strong random secret outside Git}
+      VIRUSTOTAL_API_KEY: ${VIRUSTOTAL_API_KEY:-}
+      ORIGIN_VERIFY_SECRET: ${ORIGIN_VERIFY_SECRET:?Supply a shared private proxy header secret}
+      FRONTEND_URL: ${FRONTEND_URL:?Supply the public HTTPS origin}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:?Supply exact public and health-check hosts}
+      COOKIE_SECURE: "true"
+      COOKIE_SAMESITE: ${COOKIE_SAMESITE:-lax}
+      ENABLE_BEDROCK: ${ENABLE_BEDROCK:-false}
+      ENABLE_RULE_BASED_FALLBACK: ${ENABLE_RULE_BASED_FALLBACK:-true}
+      ENABLE_URL_REPUTATION: ${ENABLE_URL_REPUTATION:-false}
+      ENABLE_REPORT_STORAGE: ${ENABLE_REPORT_STORAGE:-false}
+      ENABLE_SENSITIVE_LOGGING: "false"
+      AWS_PROFILE: ""
+      AWS_REGION: ${AWS_REGION:-}
+      BEDROCK_MODEL_ID: ${BEDROCK_MODEL_ID:-}
+      REPUTATION_ALLOWED_DOMAINS: ${REPUTATION_ALLOWED_DOMAINS:-[]}
+      REPORT_RETENTION_DAYS: ${REPORT_RETENTION_DAYS:-30}
+      MAX_INPUT_LENGTH: ${MAX_INPUT_LENGTH:-10000}
+      MAX_BODY_BYTES: ${MAX_BODY_BYTES:-65536}
+      MAX_PROCESSING_SECONDS: ${MAX_PROCESSING_SECONDS:-30}
+      MAX_CONCURRENT_AI: ${MAX_CONCURRENT_AI:-2}
+      AI_MAX_TOKENS: ${AI_MAX_TOKENS:-1200}
+      AI_MAX_STEPS: ${AI_MAX_STEPS:-3}
+      AI_MAX_TOOL_CALLS: ${AI_MAX_TOOL_CALLS:-3}
+      RATE_LIMIT_PER_MINUTE: ${RATE_LIMIT_PER_MINUTE:-20}
+      AUTH_RATE_LIMIT_PER_MINUTE: ${AUTH_RATE_LIMIT_PER_MINUTE:-10}
+      REPORT_RATE_LIMIT_PER_MINUTE: ${REPORT_RATE_LIMIT_PER_MINUTE:-20}
+      EXTERNAL_RATE_LIMIT_PER_MINUTE: ${EXTERNAL_RATE_LIMIT_PER_MINUTE:-5}
+      EXTERNAL_API_TIMEOUT: ${EXTERNAL_API_TIMEOUT:-5}
+      EXTERNAL_API_RETRIES: ${EXTERNAL_API_RETRIES:-1}
+    networks: [application]
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        VITE_API_BASE_URL: /
+    restart: unless-stopped
+    ports: ["127.0.0.1:8080:8080"]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+      - /etc/nginx/conf.d:rw,noexec,nosuid,size=1m,mode=1777
+    environment:
+      ORIGIN_VERIFY_SECRET: ${ORIGIN_VERIFY_SECRET:?Supply the same private proxy header secret}
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks: [application]
+networks:
+  application:
+    # No backend host port. Egress remains necessary for Atlas and explicitly enabled AWS.
+    driver: bridge

@@ -1,0 +1,11 @@
+{
+ "general":{"en":["Verify unexpected requests through an official app or a contact you already trust.","Do not use contact numbers or links supplied in a suspicious message.","For financial cyber fraud in India, promptly call 1930 or use https://cybercrime.gov.in/."],"kn":["ಅನಿರೀಕ್ಷಿತ ಬೇಡಿಕೆಯನ್ನು ಅಧಿಕೃತ ಆ್ಯಪ್ ಅಥವಾ ಈಗಾಗಲೇ ವಿಶ್ವಾಸವಿರುವ ಸಂಪರ್ಕದ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ.","ಅನುಮಾನಾಸ್ಪದ ಸಂದೇಶದಲ್ಲಿರುವ ಸಂಖ್ಯೆ ಅಥವಾ ಕೊಂಡಿಯನ್ನು ಸಂಪರ್ಕಕ್ಕೆ ಬಳಸಬೇಡಿ.","ಭಾರತದಲ್ಲಿ ಹಣಕಾಸು ಸೈಬರ್ ವಂಚನೆಗೆ ತಕ್ಷಣ 1930 ಕರೆ ಮಾಡಿ ಅಥವಾ https://cybercrime.gov.in/ ಬಳಸಿ."]},
+ "banking":{"en":["Verify account and KYC notices through your bank's official application."],"kn":["ಖಾತೆ ಮತ್ತು ಕೆವೈಸಿ ಸೂಚನೆಗಳನ್ನು ಬ್ಯಾಂಕಿನ ಅಧಿಕೃತ ಆ್ಯಪ್ ಮೂಲಕ ಪರಿಶೀಲಿಸಿ."]},
+ "otp":{"en":["Never share an OTP with a caller or message sender."],"kn":["ಕರೆ ಮಾಡುವವರೊಂದಿಗೆ ಅಥವಾ ಸಂದೇಶ ಕಳುಹಿಸುವವರೊಂದಿಗೆ ಒಟಿಪಿ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ."]},
+ "credential":{"en":["Do not share passwords or PINs; change exposed credentials through the official service."],"kn":["ಪಾಸ್‌ವರ್ಡ್ ಅಥವಾ ಪಿನ್ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ; ಬಹಿರಂಗವಾದ ಗುಪ್ತಮಾಹಿತಿಯನ್ನು ಅಧಿಕೃತ ಸೇವೆಯಲ್ಲಿ ಬದಲಾಯಿಸಿ."]},
+ "upi":{"en":["Receiving money does not require entering your UPI PIN. Check the payment direction in your app."],"kn":["ಹಣ ಸ್ವೀಕರಿಸಲು ಯುಪಿಐ ಪಿನ್ ಅಗತ್ಯವಿಲ್ಲ. ಆ್ಯಪ್‌ನಲ್ಲಿ ಪಾವತಿಯ ದಿಕ್ಕನ್ನು ಪರಿಶೀಲಿಸಿ."]},
+ "job":{"en":["Verify the employer independently and do not pay an advance fee for a job offer."],"kn":["ಉದ್ಯೋಗದಾತರನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ಪರಿಶೀಲಿಸಿ; ಉದ್ಯೋಗಕ್ಕಾಗಿ ಮುಂಗಡ ಶುಲ್ಕ ಕೊಡಬೇಡಿ."]},
+ "lottery":{"en":["Do not pay a processing fee to release an unexpected prize."],"kn":["ಅನಿರೀಕ್ಷಿತ ಬಹುಮಾನ ಪಡೆಯಲು ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ ಕೊಡಬೇಡಿ."]},
+ "payment":{"en":["Confirm payment demands independently before authorizing any transfer."],"kn":["ಹಣ ವರ್ಗಾವಣೆಗೆ ಮೊದಲು ಬೇಡಿಕೆಯನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ದೃಢಪಡಿಸಿ."]},
+ "impersonation":{"en":["Verify authority claims through official public channels; do not transfer money under threats."],"kn":["ಅಧಿಕಾರದ ಹೇಳಿಕೆಯನ್ನು ಅಧಿಕೃತ ಮಾರ್ಗದಲ್ಲಿ ಪರಿಶೀಲಿಸಿ; ಬೆದರಿಕೆಗೆ ಒಳಗಾಗಿ ಹಣ ವರ್ಗಾಯಿಸಬೇಡಿ."]}
+}

@@ -1,0 +1,451 @@
+{
+  "engine_source_sha256": "bc2cfd6760a6b66ebd3925d51c2d426ccc79677173401e4d436fb0ca02938015",
+  "positive_risks": [
+    "MEDIUM",
+    "HIGH"
+  ],
+  "negative_risks": [
+    "LOW"
+  ],
+  "abstention": "UNKNOWN",
+  "live_plan": null,
+  "live_evaluation_status": "NOT_RUN: no authorized live evaluation",
+  "comparison_definition": "AI-only has no rule tools or rule prompt findings. Hybrid adds local rule signals to the same validated AI findings, without extra model requests; this is a scoring ablation, not a separately prompted production-agent benchmark.",
+  "datasets": {
+    "mendeley": {
+      "manifest": {
+        "dataset": "mendeley",
+        "task": "sms_smishing",
+        "source": {
+          "page": "https://data.mendeley.com/datasets/f45bkkt8pr/1",
+          "url": "https://data.mendeley.com/public-files/datasets/f45bkkt8pr/files/edb361de-918d-469f-9106-e84823830665/file_downloaded",
+          "member": "Dataset_5971.csv",
+          "filename": "mendeley.csv",
+          "license": "CC BY 4.0",
+          "task": "sms_smishing",
+          "citation": "Mishra and Soni (2022), DOI:10.17632/f45bkkt8pr.1",
+          "publisher_archive_sha256": "9bbf3188fdad81495d8e82825648b9b63b53fc86841a3d26c02629990b233cc3",
+          "dataset": "mendeley",
+          "downloaded_at": "2026-12-04T19:59:32.063105+00:00",
+          "archive_bytes": 244698,
+          "data_bytes": 595987,
+          "archive_sha256": "9bbf3188fdad81495d8e82825648b9b63b53fc86841a3d26c02629990b233cc3",
+          "data_sha256": "649844f1c62a6b27e145eaf17a65f7010c56c390e11a794ea8329993a05ba71e",
+          "status": "downloaded"
+        },
+        "preprocessing": {
+          "source_rows": 5971,
+          "missing_rows": 0,
+          "excluded_other_task": 489,
+          "policy_rejections": 0,
+          "duplicates_removed": 166,
+          "conflicting_label_rows": 0,
+          "eligible_unique_rows": 5316
+        },
+        "seed": 20261205,
+        "max_rows_per_partition": 5000,
+        "split": "content-hash groups: 20% holdout / 80% development",
+        "sampling": "deterministic proportional class allocation; no detector outcomes consulted",
+        "category_labels": "unspecified: publisher does not provide compatible scam categories",
+        "policy_rejections": "retained as UNKNOWN predictions, never silently omitted",
+        "artifacts": {
+          "development": {
+            "file": "mendeley.development.jsonl",
+            "rows": 4220,
+            "sha256": "6bb87aece46ba16b962250c2be5ad95b93696e16b8ca22c31aa1efac5672c9b5",
+            "label_counts": {
+              "0": 3840,
+              "1": 380
+            }
+          },
+          "evaluation": {
+            "file": "mendeley.evaluation.jsonl",
+            "rows": 1096,
+            "sha256": "ad915c0e61f4bec81b4a18e8e0a43659171909de0c1ad42a092d7aa38f659a8d",
+            "label_counts": {
+              "0": 994,
+              "1": 102
+            }
+          }
+        }
+      },
+      "engines": {
+        "RULE_BASED": {
+          "samples": 1096,
+          "true_positives": 1,
+          "true_negatives": 434,
+          "false_positives": 0,
+          "false_negatives": 95,
+          "abstentions": 566,
+          "abstained_positive": 6,
+          "abstained_negative": 560,
+          "coverage": 0.4835766423357664,
+          "accuracy": 0.3968978102189781,
+          "accuracy_counting_abstentions_incorrect": 0.3968978102189781,
+          "precision": 1.0,
+          "recall": 0.00980392156862745,
+          "f1": 0.019417475728155338,
+          "false_positive_rate": 0.0,
+          "false_negative_rate_including_abstentions": 0.9901960784313726,
+          "decided_metrics": {
+            "accuracy": 0.8207547169811321,
+            "precision": 1.0,
+            "recall": 0.010416666666666666,
+            "f1": 0.020618556701030927
+          },
+          "confusion_matrix": [
+            [
+              434,
+              0,
+              560
+            ],
+            [
+              95,
+              1,
+              6
+            ]
+          ],
+          "matrix_rows": [
+            "negative",
+            "positive"
+          ],
+          "matrix_columns": [
+            "negative",
+            "positive",
+            "UNKNOWN"
+          ],
+          "metric_scope": "Primary accuracy includes all records and counts UNKNOWN as incorrect; recall/F1 include positive abstentions as misses. Decided-only metrics are secondary; abstentions remain separate in the confusion matrix.",
+          "mean_latency_ms": 0.39176341226637995,
+          "median_latency_ms": 0.2776000037556514,
+          "p95_latency_ms": 0.7350000087171793
+        }
+      }
+    },
+    "uci_sms": {
+      "manifest": {
+        "dataset": "uci_sms",
+        "task": "spam_proxy",
+        "source": {
+          "page": "https://archive.ics.uci.edu/dataset/228/sms+spam+collection",
+          "url": "https://archive.ics.uci.edu/static/public/228/sms%2Bspam%2Bcollection.zip",
+          "member": "SMSSpamCollection",
+          "filename": "uci_sms.tsv",
+          "license": "CC BY 4.0",
+          "task": "spam_proxy",
+          "citation": "Almeida and Hidalgo (2011), DOI:10.24432/C5CC84",
+          "dataset": "uci_sms",
+          "downloaded_at": "2026-12-04T19:45:42.677887+00:00",
+          "archive_bytes": 203415,
+          "data_bytes": 477907,
+          "archive_sha256": "1587ea43e58e82b14ff1f5425c88e17f8496bfcdb67a583dbff9eefaf9963ce3",
+          "data_sha256": "7d039a24a6083ed9ef0f806ebad56bbb976e3aeb8de05669173bfdc4996c239d",
+          "status": "downloaded"
+        },
+        "preprocessing": {
+          "source_rows": 5574,
+          "missing_rows": 0,
+          "excluded_other_task": 0,
+          "policy_rejections": 0,
+          "duplicates_removed": 429,
+          "conflicting_label_rows": 0,
+          "eligible_unique_rows": 5145
+        },
+        "seed": 20261205,
+        "max_rows_per_partition": 5000,
+        "split": "content-hash groups: 20% holdout / 80% development",
+        "sampling": "deterministic proportional class allocation; no detector outcomes consulted",
+        "category_labels": "unspecified: publisher does not provide compatible scam categories",
+        "policy_rejections": "retained as UNKNOWN predictions, never silently omitted",
+        "artifacts": {
+          "development": {
+            "file": "uci_sms.development.jsonl",
+            "rows": 4114,
+            "sha256": "98c77f94973a6867419b9912165cb5f6f4885bde58a14434c93ddec3e1dc98b0",
+            "label_counts": {
+              "0": 3609,
+              "1": 505
+            }
+          },
+          "evaluation": {
+            "file": "uci_sms.evaluation.jsonl",
+            "rows": 1031,
+            "sha256": "c29160fbce4be1ded2a7ab0ed769af4a2da68832a490c6f8f4495b2796c6cd4a",
+            "label_counts": {
+              "0": 908,
+              "1": 123
+            }
+          }
+        }
+      },
+      "engines": {
+        "RULE_BASED": {
+          "samples": 1031,
+          "true_positives": 0,
+          "true_negatives": 401,
+          "false_positives": 0,
+          "false_negatives": 116,
+          "abstentions": 514,
+          "abstained_positive": 7,
+          "abstained_negative": 507,
+          "coverage": 0.501454898157129,
+          "accuracy": 0.3889427740058196,
+          "accuracy_counting_abstentions_incorrect": 0.3889427740058196,
+          "precision": 0.0,
+          "recall": 0.0,
+          "f1": 0.0,
+          "false_positive_rate": 0.0,
+          "false_negative_rate_including_abstentions": 1.0,
+          "decided_metrics": {
+            "accuracy": 0.7756286266924565,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "confusion_matrix": [
+            [
+              401,
+              0,
+              507
+            ],
+            [
+              116,
+              0,
+              7
+            ]
+          ],
+          "matrix_rows": [
+            "negative",
+            "positive"
+          ],
+          "matrix_columns": [
+            "negative",
+            "positive",
+            "UNKNOWN"
+          ],
+          "metric_scope": "Primary accuracy includes all records and counts UNKNOWN as incorrect; recall/F1 include positive abstentions as misses. Decided-only metrics are secondary; abstentions remain separate in the confusion matrix.",
+          "mean_latency_ms": 0.3185913673971051,
+          "median_latency_ms": 0.2654999843798578,
+          "p95_latency_ms": 0.5845999985467643
+        }
+      }
+    },
+    "phiusiil": {
+      "manifest": {
+        "dataset": "phiusiil",
+        "task": "url_phishing",
+        "source": {
+          "page": "https://archive.ics.uci.edu/dataset/967/phiusil+phishing+url+dataset",
+          "url": "https://archive.ics.uci.edu/static/public/967/phiusiil%2Bphishing%2Burl%2Bdataset.zip",
+          "member": "PhiUSIIL_Phishing_URL_Dataset.csv",
+          "filename": "phiusiil.csv",
+          "license": "CC BY 4.0",
+          "task": "url_phishing",
+          "citation": "Prasad and Chandra (2024), DOI:10.1016/j.cose.2023.103545",
+          "dataset": "phiusiil",
+          "downloaded_at": "2026-12-04T19:45:49.372617+00:00",
+          "archive_bytes": 15376007,
+          "data_bytes": 56854345,
+          "archive_sha256": "0a639fd03aea6308c5b1c10c92aa23c2ce1505447a9137271865cd0badc9a59a",
+          "data_sha256": "a236549cd369cd80bd478ff8e1779cbf44c58d5c3f79f7a51a1adbed7d06d1c6",
+          "status": "downloaded"
+        },
+        "preprocessing": {
+          "source_rows": 235795,
+          "missing_rows": 0,
+          "excluded_other_task": 0,
+          "policy_rejections": 39,
+          "duplicates_removed": 6475,
+          "conflicting_label_rows": 24,
+          "eligible_unique_rows": 229296
+        },
+        "seed": 20261205,
+        "max_rows_per_partition": 5000,
+        "split": "content-hash groups: 20% holdout / 80% development",
+        "sampling": "deterministic proportional class allocation; no detector outcomes consulted",
+        "category_labels": "unspecified: publisher does not provide compatible scam categories",
+        "policy_rejections": "retained as UNKNOWN predictions, never silently omitted",
+        "artifacts": {
+          "development": {
+            "file": "phiusiil.development.jsonl",
+            "rows": 5000,
+            "sha256": "458091ea0ac35fa671c6b52a319f4de0ddc50c9a928ba099bf6377103a997911",
+            "label_counts": {
+              "0": 2942,
+              "1": 2058
+            }
+          },
+          "evaluation": {
+            "file": "phiusiil.evaluation.jsonl",
+            "rows": 5000,
+            "sha256": "4066b5f18fa01cc82938862c8a39f1a696ba2d4a5da1932c0885874e61bd7a43",
+            "label_counts": {
+              "0": 2932,
+              "1": 2068
+            }
+          }
+        }
+      },
+      "engines": {
+        "RULE_BASED": {
+          "samples": 5000,
+          "true_positives": 1,
+          "true_negatives": 40,
+          "false_positives": 0,
+          "false_negatives": 124,
+          "abstentions": 4835,
+          "abstained_positive": 1943,
+          "abstained_negative": 2892,
+          "coverage": 0.033,
+          "accuracy": 0.0082,
+          "accuracy_counting_abstentions_incorrect": 0.0082,
+          "precision": 1.0,
+          "recall": 0.00048355899419729207,
+          "f1": 0.0009666505558240696,
+          "false_positive_rate": 0.0,
+          "false_negative_rate_including_abstentions": 0.9995164410058027,
+          "decided_metrics": {
+            "accuracy": 0.24848484848484848,
+            "precision": 1.0,
+            "recall": 0.008,
+            "f1": 0.015873015873015872
+          },
+          "confusion_matrix": [
+            [
+              40,
+              0,
+              2892
+            ],
+            [
+              124,
+              1,
+              1943
+            ]
+          ],
+          "matrix_rows": [
+            "negative",
+            "positive"
+          ],
+          "matrix_columns": [
+            "negative",
+            "positive",
+            "UNKNOWN"
+          ],
+          "metric_scope": "Primary accuracy includes all records and counts UNKNOWN as incorrect; recall/F1 include positive abstentions as misses. Decided-only metrics are secondary; abstentions remain separate in the confusion matrix.",
+          "mean_latency_ms": 0.7686791198910214,
+          "median_latency_ms": 0.6339499959722161,
+          "p95_latency_ms": 1.3943999947514385
+        }
+      }
+    },
+    "kannada_synthetic": {
+      "manifest": {
+        "dataset": "kannada_synthetic",
+        "task": "synthetic_scam_diagnostic",
+        "source": {
+          "page": "https://huggingface.co/datasets/anmolshrivastav/scam_ham_india_14_languages",
+          "url": "https://huggingface.co/datasets/anmolshrivastav/scam_ham_india_14_languages/resolve/34e2c413aefd2e8f2a6e93177a155f29733290a5/scam_ham_india_14_languages.csv",
+          "member": null,
+          "filename": "indian_multilingual_synthetic.csv",
+          "license": "MIT",
+          "task": "synthetic_scam_diagnostic",
+          "citation": "anmolshrivastav, Indian Multilingual Scam & Ham SMS Dataset",
+          "revision": "34e2c413aefd2e8f2a6e93177a155f29733290a5",
+          "synthetic": true,
+          "dataset": "kannada_synthetic",
+          "downloaded_at": "2026-12-04T19:47:40.322813+00:00",
+          "archive_bytes": 3497601,
+          "data_bytes": 3497601,
+          "archive_sha256": "50b633a3a17be7b8622a99757295a73d78567f27c13d6f7b12935ba4f688d190",
+          "data_sha256": "50b633a3a17be7b8622a99757295a73d78567f27c13d6f7b12935ba4f688d190",
+          "status": "downloaded"
+        },
+        "preprocessing": {
+          "source_rows": 1000,
+          "missing_rows": 0,
+          "excluded_other_task": 0,
+          "policy_rejections": 0,
+          "duplicates_removed": 0,
+          "conflicting_label_rows": 0,
+          "eligible_unique_rows": 1000
+        },
+        "seed": 20261205,
+        "max_rows_per_partition": 5000,
+        "split": "content-hash groups: 20% holdout / 80% development",
+        "sampling": "deterministic proportional class allocation; no detector outcomes consulted",
+        "category_labels": "unspecified: publisher does not provide compatible scam categories",
+        "policy_rejections": "retained as UNKNOWN predictions, never silently omitted",
+        "artifacts": {
+          "development": {
+            "file": "kannada_synthetic.development.jsonl",
+            "rows": 799,
+            "sha256": "e6673e51987cb8850d24a2db13f75ab79e849904c27a525b07c2d7f5fcfbc502",
+            "label_counts": {
+              "0": 404,
+              "1": 395
+            }
+          },
+          "evaluation": {
+            "file": "kannada_synthetic.evaluation.jsonl",
+            "rows": 201,
+            "sha256": "cb81593606c3820b6094dec7785296150f65b86e722855978e56203a14796b98",
+            "label_counts": {
+              "1": 105,
+              "0": 96
+            }
+          }
+        }
+      },
+      "engines": {
+        "RULE_BASED": {
+          "samples": 201,
+          "true_positives": 12,
+          "true_negatives": 96,
+          "false_positives": 0,
+          "false_negatives": 93,
+          "abstentions": 0,
+          "abstained_positive": 0,
+          "abstained_negative": 0,
+          "coverage": 1.0,
+          "accuracy": 0.5373134328358209,
+          "accuracy_counting_abstentions_incorrect": 0.5373134328358209,
+          "precision": 1.0,
+          "recall": 0.11428571428571428,
+          "f1": 0.20512820512820512,
+          "false_positive_rate": 0.0,
+          "false_negative_rate_including_abstentions": 0.8857142857142857,
+          "decided_metrics": {
+            "accuracy": 0.5373134328358209,
+            "precision": 1.0,
+            "recall": 0.11428571428571428,
+            "f1": 0.20512820512820512
+          },
+          "confusion_matrix": [
+            [
+              96,
+              0,
+              0
+            ],
+            [
+              93,
+              12,
+              0
+            ]
+          ],
+          "matrix_rows": [
+            "negative",
+            "positive"
+          ],
+          "matrix_columns": [
+            "negative",
+            "positive",
+            "UNKNOWN"
+          ],
+          "metric_scope": "Primary accuracy includes all records and counts UNKNOWN as incorrect; recall/F1 include positive abstentions as misses. Decided-only metrics are secondary; abstentions remain separate in the confusion matrix.",
+          "mean_latency_ms": 0.7562965169996115,
+          "median_latency_ms": 0.6014999817125499,
+          "p95_latency_ms": 0.9496000129729509
+        }
+      }
+    }
+  }
+}

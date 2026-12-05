@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+.env.*
+test-results
+test-artifacts
+playwright-report
+tests
+*.log

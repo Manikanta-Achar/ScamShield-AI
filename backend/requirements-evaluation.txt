@@ -1,0 +1,5 @@
+# Optional, offline evaluation only. Resolve compatible wheels in the existing virtual environment.
+-r requirements.txt
+pandas==3.1.2
+scikit-learn==1.9.1
+matplotlib==3.11.2

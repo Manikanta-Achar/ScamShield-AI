@@ -1,4 +1,4 @@
-name: Frontend CI
+name: ScamShield CI
 
 on:
   push:
@@ -24,3 +24,36 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      - run: npm audit --audit-level=moderate
+      - run: npx playwright install --with-deps chrome
+      - run: npm run test:browser
+      - run: npm run test:api
+  backend:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TEST_MONGODB_URI: mongodb://127.0.0.1:27019/?replicaSet=scamshieldtest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements*.txt
+      - run: python -m pip install -r backend/requirements-dev.txt
+      - run: python -m pip install -r backend/requirements-ai.txt
+      - run: python -m pip install -r backend/requirements-evaluation.txt
+      - run: python -m pip check
+      - run: docker run --detach --name scamshield-test-mongo --publish 127.0.0.1:27019:27019 mongo:8.0 --port 27019 --replSet scamshieldtest --bind_ip_all
+      - run: python backend/scripts/init_test_mongo.py
+      - run: python -m ruff check --config backend/pyproject.toml backend evaluation
+      - run: python backend/scripts/check_repository.py
+      - run: python -m pytest -q backend/tests
+      - run: python -m pip_audit --local --vulnerability-service osv
+  containers:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --build-arg INSTALL_AI=true -t scamshield-backend-ci backend
+      - run: docker build -t scamshield-frontend-ci frontend

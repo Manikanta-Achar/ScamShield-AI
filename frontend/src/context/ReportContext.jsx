@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from './AuthContext';
-import { reportService } from '../services/reportService';
+import { reportService, normalizeReport } from '../services/reportService';
 
 const ReportContext = createContext(null);
 export const useReports = () => useContext(ReportContext);
@@ -25,7 +25,8 @@ export function ReportProvider({ children }) {
     const id = String(response.id || response.report?.id || report.id);
     setReports(previous => {
       const updated = { ...previous }; delete updated[report.id];
-      return { ...updated, [id]: { ...report, id, saved: true } };
+      const stored = demo ? { ...report, id, saved: true } : normalizeReport(response, { saved: true });
+      return { ...updated, [id]: stored };
     });
     return id;
   };
@@ -34,9 +35,9 @@ export function ReportProvider({ children }) {
     setReports(previous => { const updated = { ...previous }; delete updated[id]; return updated; });
   };
   const clear = async () => {
-    // Refresh first, so reports from another tab are included in the deletion request.
-    const saved = demo ? Object.values(reports).filter(r => r.saved) : await reportService.list();
-    for (const report of saved) await remove(report.id);
+    // The bulk endpoint also invalidates pending save receipts, including those in other tabs.
+    if (!demo) await reportService.clear();
+    setReports({});
   };
   return <ReportContext.Provider value={{ reports: Object.values(reports).sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt)), loading, error, reload: load, add, save, remove, clear }}>{children}</ReportContext.Provider>;
 }

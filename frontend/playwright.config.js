@@ -1,7 +1,7 @@
 import { defineConfig } from '@playwright/test';
 export default defineConfig({
   testDir: './tests/browser',
-  testIgnore: '**/api.spec.js',
+  testIgnore: ['**/api.spec.js', '**/live.spec.js'],
   timeout: 30000,
   fullyParallel: false,
   workers: 1,

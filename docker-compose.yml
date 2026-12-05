@@ -1,0 +1,29 @@
+# Local development only. Atlas with TLS and restricted credentials is the production target.
+services:
+  mongo:
+    image: mongo:8.0
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'try { rs.status().ok } catch (e) { rs.initiate({_id:\"rs0\",members:[{_id:0,host:\"mongo:27017\"}]}) }' | grep -q 1"]
+      interval: 5s
+      timeout: 10s
+      retries: 20
+  backend:
+    build: ./backend
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      APP_ENV: development
+      MONGODB_URI: mongodb://mongo:27017/?replicaSet=rs0
+      MONGODB_DB_NAME: scamshield
+      JWT_SECRET: ${JWT_SECRET:?Export a strong random JWT_SECRET before starting Compose}
+      FRONTEND_URL: http://localhost:5173
+      ALLOWED_HOSTS: '["localhost","127.0.0.1","backend"]'
+      ENABLE_REPORT_STORAGE: "true"
+    depends_on:
+      mongo:
+        condition: service_healthy
+volumes:
+  mongo-data:

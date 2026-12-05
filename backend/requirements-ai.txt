@@ -1,0 +1,10 @@
+# Optional Bedrock/Strands integration. Keep the tested core runtime constraints.
+-r requirements.txt
+boto3==1.44.18
+botocore==1.44.18
+strands-agents==1.69.0
+# Match the pre-1.46 logs API required by the pinned FastAPI version.
+opentelemetry-sdk==1.45.3
+opentelemetry-instrumentation==0.66b3
+opentelemetry-instrumentation-threading==0.66b3
+opentelemetry-semantic-conventions==0.66b3

@@ -1,0 +1,169 @@
+[
+  {
+    "id": "urgency",
+    "category": "general",
+    "patterns": [
+      "\\b(?:act now|do it now|immediately|urgent action|within \\d{1,2} hours?|in \\d{1,2} hours?)\\b",
+      "ಈಗಲೇ|ತಕ್ಷಣವೇ|\\d{1,2} ಗಂಟೆಗಳಲ್ಲಿ",
+      "\\b(?:takshana|eegele|igale)\\b"
+    ],
+    "label": {
+      "en": "Artificial urgency",
+      "kn": "ತುರ್ತು ಒತ್ತಡ"
+    },
+    "explanation": {
+      "en": "A short deadline pressures you to act before verifying the request.",
+      "kn": "ಪರಿಶೀಲಿಸುವ ಮೊದಲು ಕ್ರಮ ಕೈಗೊಳ್ಳಲು ಕಡಿಮೆ ಸಮಯದ ಒತ್ತಡ ಹೇರಲಾಗಿದೆ."
+    }
+  },
+  {
+    "id": "suspension",
+    "category": "banking",
+    "patterns": [
+      "\\b(?:account|card|service) (?:will be |is being |has been )?(?:blocked|suspended|deactivated|closed)\\b",
+      "ಖಾತೆ.{0,25}(?:ನಿರ್ಬಂಧ|ಮುಚ್ಚಲಾಗ|ಸ್ಥಗಿತ)",
+      "\\bkhate\\b.{0,25}(?:block ag|nirbandh|close ag)"
+    ],
+    "label": {
+      "en": "Account suspension threat",
+      "kn": "ಖಾತೆ ನಿರ್ಬಂಧದ ಬೆದರಿಕೆ"
+    },
+    "explanation": {
+      "en": "The message threatens loss of access; verify directly with the provider.",
+      "kn": "ಸೇವೆಯ ಪ್ರವೇಶ ಕಳೆದುಕೊಳ್ಳುವ ಬೆದರಿಕೆ ಇದೆ; ಅಧಿಕೃತ ಸೇವಾದಾರರೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ."
+    }
+  },
+  {
+    "id": "bank_identity",
+    "category": "banking",
+    "patterns": [
+      "\\b(?:bank|banking|SBI|HDFC|ICICI|KYC)\\b",
+      "ಬ್ಯಾಂಕ್|ಕೆವೈಸಿ"
+    ],
+    "label": {
+      "en": "Banking context",
+      "kn": "ಬ್ಯಾಂಕಿಂಗ್ ವಿಷಯ"
+    },
+    "explanation": {
+      "en": "A bank is mentioned. This context alone is not evidence of fraud.",
+      "kn": "ಬ್ಯಾಂಕ್ ಉಲ್ಲೇಖವಿದೆ. ಈ ಉಲ್ಲೇಖ ಮಾತ್ರ ವಂಚನೆಯ ಸಾಕ್ಷಿಯಲ್ಲ."
+    }
+  },
+  {
+    "id": "government_identity",
+    "category": "impersonation",
+    "patterns": [
+      "\\b(?:government|income tax|police|customs|digital arrest)\\b",
+      "ಸರ್ಕಾರ|ಪೊಲೀಸ್|ಕಸ್ಟಮ್ಸ್|ಡಿಜಿಟಲ್ ಬಂಧನ"
+    ],
+    "label": {
+      "en": "Government or authority claim",
+      "kn": "ಸರ್ಕಾರ ಅಥವಾ ಅಧಿಕಾರದ ಹೇಳಿಕೆ"
+    },
+    "explanation": {
+      "en": "An authority is mentioned; independently verify any demand.",
+      "kn": "ಅಧಿಕಾರದ ಉಲ್ಲೇಖವಿದೆ; ಯಾವುದೇ ಬೇಡಿಕೆಯನ್ನು ಸ್ವತಂತ್ರವಾಗಿ ಪರಿಶೀಲಿಸಿ."
+    }
+  },
+  {
+    "id": "job_context",
+    "category": "job",
+    "patterns": [
+      "\\b(?:job offer|work from home|part.time job|employment offer)\\b",
+      "ಉದ್ಯೋಗ ಆಫರ್|ಮನೆಯಿಂದ ಕೆಲಸ|ಉದ್ಯೋಗಾವಕಾಶ",
+      "\\b(?:internship (?:offer|opportunity)|paid internship)\\b",
+      "ಇಂಟರ್ನ್‌ಶಿಪ್|ಇಂಟರ್ನ್ಶಿಪ್"
+    ],
+    "label": {
+      "en": "Employment offer",
+      "kn": "ಉದ್ಯೋಗದ ಆಫರ್"
+    },
+    "explanation": {
+      "en": "A job offer is mentioned. Advance payment demands require extra caution.",
+      "kn": "ಉದ್ಯೋಗದ ಉಲ್ಲೇಖವಿದೆ. ಮುಂಗಡ ಹಣದ ಬೇಡಿಕೆಯನ್ನು ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ."
+    }
+  },
+  {
+    "id": "reward",
+    "category": "lottery",
+    "patterns": [
+      "\\b(?:you (?:have )?won|lottery winner|claim (?:your |a )?(?:prize|reward)|guaranteed returns)\\b",
+      "ಬಹುಮಾನ ಗೆದ್ದ|ಲಾಟರಿ ಗೆದ್ದ|ಬಹುಮಾನ ಪಡೆಯ"
+    ],
+    "label": {
+      "en": "Unsolicited reward claim",
+      "kn": "ಅನಿರೀಕ್ಷಿತ ಬಹುಮಾನದ ಹೇಳಿಕೆ"
+    },
+    "explanation": {
+      "en": "An unexpected reward can be used to encourage payment or disclosure.",
+      "kn": "ಅನಿರೀಕ್ಷಿತ ಬಹುಮಾನವನ್ನು ಹಣ ಅಥವಾ ಮಾಹಿತಿ ಪಡೆಯಲು ಬಳಸಬಹುದು."
+    }
+  },
+  {
+    "id": "otp_request",
+    "category": "otp",
+    "patterns": [
+      "\\b(?:share|send|tell|provide|enter|reveal)\\b.{0,35}(?:\\b(?:OTP|one.time password|verification code)\\b|\\[OTP_(?:MASKED|HIDDEN)\\])",
+      "(?:ಒಟಿಪಿ|ಓಟಿಪಿ).{0,20}(?:ಹಂಚಿಕೊಳ್ಳಿ|ಕಳುಹಿಸಿ|ತಿಳಿಸಿ|ನೀಡಿ)",
+      "\\botp\\b.{0,25}\\b(?:kaluhisi|hanchikolli|kodi)\\b"
+    ],
+    "label": {
+      "en": "OTP disclosure request",
+      "kn": "ಒಟಿಪಿ ಹಂಚಿಕೊಳ್ಳುವ ಬೇಡಿಕೆ"
+    },
+    "explanation": {
+      "en": "The message asks for a one-time code that can authorize account access or payment.",
+      "kn": "ಖಾತೆ ಪ್ರವೇಶ ಅಥವಾ ಪಾವತಿಗೆ ಬಳಸಬಹುದಾದ ಒಟಿಪಿಯನ್ನು ಕೇಳಲಾಗಿದೆ."
+    }
+  },
+  {
+    "id": "password_request",
+    "category": "credential",
+    "patterns": [
+      "\\b(?:share|send|tell|provide|enter|reveal)\\b.{0,35}(?:\\b(?:password|login credentials|card PIN)\\b|\\[PASSWORD_(?:MASKED|HIDDEN)\\])",
+      "(?:ಪಾಸ್‌ವರ್ಡ್|ಗುಪ್ತಪದ).{0,20}(?:ಹಂಚಿಕೊಳ್ಳಿ|ಕಳುಹಿಸಿ|ನೀಡಿ)"
+    ],
+    "label": {
+      "en": "Credential request",
+      "kn": "ಗುಪ್ತಮಾಹಿತಿಯ ಬೇಡಿಕೆ"
+    },
+    "explanation": {
+      "en": "A request for credentials can lead to account takeover.",
+      "kn": "ಗುಪ್ತಮಾಹಿತಿಯ ಬೇಡಿಕೆಯಿಂದ ಖಾತೆಯ ನಿಯಂತ್ರಣ ಕಳೆದುಕೊಳ್ಳಬಹುದು."
+    }
+  },
+  {
+    "id": "payment_demand",
+    "category": "payment",
+    "patterns": [
+      "\\b(?:pay (?:now|a fee|the fee|to receive)|registration fee|processing (?:fee|payment)|transfer (?:money|funds)|send money|advance payment)\\b",
+      "ನೋಂದಣಿ ಶುಲ್ಕ|ಸಂಸ್ಕರಣಾ ಶುಲ್ಕ|ಹಣ ಕಳುಹಿಸಿ|ಮುಂಗಡ ಪಾವತಿ",
+      "\\b(?:hana kaluhisi|shulka pavatisi)\\b"
+    ],
+    "label": {
+      "en": "Payment demand",
+      "kn": "ಹಣ ಪಾವತಿಯ ಬೇಡಿಕೆ"
+    },
+    "explanation": {
+      "en": "A payment is requested; confirm its purpose using a trusted independent channel.",
+      "kn": "ಹಣ ಕೇಳಲಾಗಿದೆ; ವಿಶ್ವಾಸಾರ್ಹ ಸ್ವತಂತ್ರ ಮಾರ್ಗದಲ್ಲಿ ಕಾರಣವನ್ನು ದೃಢಪಡಿಸಿ."
+    }
+  },
+  {
+    "id": "upi_pin",
+    "category": "upi",
+    "patterns": [
+      "\\b(?:enter|share|provide)\\b.{0,30}\\bUPI PIN\\b",
+      "ಯುಪಿಐ ಪಿನ್.{0,20}(?:ನಮೂದಿಸಿ|ಹಂಚಿಕೊಳ್ಳಿ|ನೀಡಿ)",
+      "\\bupi pin\\b.{0,25}\\b(?:namoodisi|hanchikolli|kodi)\\b"
+    ],
+    "label": {
+      "en": "UPI PIN request",
+      "kn": "ಯುಪಿಐ ಪಿನ್ ಬೇಡಿಕೆ"
+    },
+    "explanation": {
+      "en": "Entering a UPI PIN authorizes sending money; it is not needed to receive money.",
+      "kn": "ಯುಪಿಐ ಪಿನ್ ಹಣ ಕಳುಹಿಸಲು ಅನುಮತಿಸುತ್ತದೆ; ಹಣ ಸ್ವೀಕರಿಸಲು ಅದು ಅಗತ್ಯವಿಲ್ಲ."
+    }
+  }
+]

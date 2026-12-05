@@ -1,4 +1,4 @@
-export async function extractImageText(file, language, onProgress, onWorker) {
+export async function extractImageText(file, language, onProgress, onWorker, onConfidence) {
   const { createWorker } = await import('tesseract.js');
   let worker, timer;
   let expired = false;
@@ -12,7 +12,11 @@ export async function extractImageText(file, language, onProgress, onWorker) {
     });
     if (expired) { await worker.terminate(); throw new Error('OCR timed out'); }
     onWorker?.(worker);
-    try { return (await worker.recognize(file)).data.text; }
+    try {
+      const { data } = await worker.recognize(file);
+      onConfidence?.(Number.isFinite(data.confidence) ? data.confidence : null);
+      return data.text;
+    }
     finally { await worker.terminate(); onWorker?.(null); }
   };
   const timeout = new Promise((_,reject) => { timer = setTimeout(() => { expired = true; worker?.terminate(); onWorker?.(null); reject(new Error('OCR timed out')); },90000); });

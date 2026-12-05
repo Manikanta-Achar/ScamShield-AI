@@ -42,3 +42,9 @@ __pycache__/
 .DS_Store
 Thumbs.db
 *.log
+
+# Dataset contents and evaluation outputs can contain private examples.
+datasets/processed/
+evaluation/results/
+datasets/raw/downloads/
+datasets/evaluation/generated/

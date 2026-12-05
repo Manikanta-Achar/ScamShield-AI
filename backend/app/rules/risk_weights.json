@@ -1,0 +1,1 @@
+{"weights":{"urgency":10,"suspension":25,"bank_identity":0,"government_identity":0,"job_context":0,"reward":20,"otp_request":40,"password_request":45,"payment_demand":25,"upi_pin":45,"social_engineering":15,"url_indicator":15,"reputation_flagged":70},"thresholds":{"medium":25,"high":60}}

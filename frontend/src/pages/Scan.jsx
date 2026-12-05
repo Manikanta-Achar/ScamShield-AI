@@ -23,12 +23,12 @@ export default function Scan() {
   const { t, i18n } = useTranslation(); const { type: routeType } = useParams(); const type = ['url','screenshot'].includes(routeType) ? routeType : 'text'; const navigate = useNavigate();
   const { demo } = useAuth(); const { cloud, notify } = useUI(); const { add } = useReports();
   const [text,setText] = useState(''), [language,setLanguage] = useState(i18n.language), [preview,setPreview] = useState(null), [busy,setBusy] = useState(false);
+  const [ocrConfidence, setOcrConfidence] = useState(null);
   const controller = useRef(null), mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; controller.current?.abort(); }; },[]);
-  useEffect(() => { setText(''); setPreview(null); },[type]);
+  useEffect(() => { setText(''); setPreview(null); setOcrConfidence(null); },[type]);
   const loadSample = sample => setText(t(SAMPLE_KEYS[sample],{lng:language}));
   const review = () => {
-    if (!demo && !cloud) return notify(t('cloudDisabled'),'error');
     if (type === 'url' ? !parseSafeURL(text) : !validText(text)) return notify(t(type === 'url' ? 'urlInvalid' : 'textRequired'),'error');
     setPreview(maskSensitiveData(text));
   };
@@ -47,7 +47,7 @@ export default function Scan() {
       if (demo) report = exampleReport(sample,key => t(key,{lng:language}),final.text,language,type,privacy);
       else {
         controller.current = new AbortController();
-        const response = await scanService.analyse({ type, text: final.text, language, signal: controller.current.signal });
+        const response = await scanService.analyse({ type, text: final.text, language, signal: controller.current.signal, ocrConfidence, cloudConsent: cloud });
         report = normalizeReport(response,{text:final.text,language,type,privacy});
       }
       if (mounted.current) { add(report); navigate(`/app/reports/${report.id}`); }
@@ -55,5 +55,5 @@ export default function Scan() {
     finally { if (mounted.current) setBusy(false); }
   };
   if (busy) return <Loading analysis demo={demo} />;
-  return <div className="page-enter"><PageHeader title={t('scanTitle')} description={t('scanSubtitle')} eyebrow={t('brandTag')} /><div className="scan-layout"><section className="panel scanner-panel"><div className="scanner-tabs" role="tablist" aria-label={t('newScan')}>{tabs.map(([key,label,Icon],index) => <button key={key} role="tab" aria-selected={type === key} aria-controls="scanner-content" id={`tab-${key}`} tabIndex={type === key ? 0 : -1} onKeyDown={e => { if (['ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); const next = tabs[(index + (e.key === 'ArrowRight' ? 1 : 2)) % 3][0]; navigate(`/app/scan/${next}`); setTimeout(() => document.getElementById(`tab-${next}`)?.focus(),0); } }} onClick={() => navigate(`/app/scan/${key}`)}><Icon size={18} /><span>{t(label)}</span></button>)}</div><div id="scanner-content" role="tabpanel" aria-labelledby={`tab-${type}`}>{type === 'text' ? <TextScanner text={text} setText={setText} language={language} setLanguage={setLanguage} onSample={loadSample} onAnalyse={review} /> : type === 'url' ? <URLScanner text={text} setText={setText} onAnalyse={review} /> : <ScreenshotScanner text={text} setText={setText} language={language} setLanguage={setLanguage} onAnalyse={review} />}</div><div className="scanner-footnote"><LockKeyhole size={13} />{t('privacyNote')}</div></section><aside className="scan-aside"><p className="eyebrow">{t('beforeScan')}</p>{[ShieldCheck,FileSearch,Info].map((Icon,i) => <div className="scan-tip" key={i}><span><Icon size={21} strokeWidth={1.5} /></span><h3>{t(`scanTip${i+1}`)}</h3><p>{t(`scanTip${i+1}Desc`)}</p></div>)}<div className="scan-aside-brand"><ScanLine size={23} /><span>{t('brandTag')}</span></div></aside></div>{preview && <PrivacyPreview original={text} initial={preview} demo={demo} onClose={() => setPreview(null)} onConfirm={analyse} />}</div>;
+  return <div className="page-enter"><PageHeader title={t('scanTitle')} description={t('scanSubtitle')} eyebrow={t('brandTag')} /><div className="scan-layout"><section className="panel scanner-panel"><div className="scanner-tabs" role="tablist" aria-label={t('newScan')}>{tabs.map(([key,label,Icon],index) => <button key={key} role="tab" aria-selected={type === key} aria-controls="scanner-content" id={`tab-${key}`} tabIndex={type === key ? 0 : -1} onKeyDown={e => { if (['ArrowLeft','ArrowRight'].includes(e.key)) { e.preventDefault(); const next = tabs[(index + (e.key === 'ArrowRight' ? 1 : 2)) % 3][0]; navigate(`/app/scan/${next}`); setTimeout(() => document.getElementById(`tab-${next}`)?.focus(),0); } }} onClick={() => navigate(`/app/scan/${key}`)}><Icon size={18} /><span>{t(label)}</span></button>)}</div><div id="scanner-content" role="tabpanel" aria-labelledby={`tab-${type}`}>{type === 'text' ? <TextScanner text={text} setText={setText} language={language} setLanguage={setLanguage} onSample={loadSample} onAnalyse={review} /> : type === 'url' ? <URLScanner text={text} setText={setText} onAnalyse={review} /> : <ScreenshotScanner onConfidence={setOcrConfidence} text={text} setText={setText} language={language} setLanguage={setLanguage} onAnalyse={review} />}</div><div className="scanner-footnote"><LockKeyhole size={13} />{t('privacyNote')}</div></section><aside className="scan-aside"><p className="eyebrow">{t('beforeScan')}</p>{[ShieldCheck,FileSearch,Info].map((Icon,i) => <div className="scan-tip" key={i}><span><Icon size={21} strokeWidth={1.5} /></span><h3>{t(`scanTip${i+1}`)}</h3><p>{t(`scanTip${i+1}Desc`)}</p></div>)}<div className="scan-aside-brand"><ScanLine size={23} /><span>{t('brandTag')}</span></div></aside></div>{preview && <PrivacyPreview cloud={cloud} original={text} initial={preview} demo={demo} onClose={() => setPreview(null)} onConfirm={analyse} />}</div>;
 }

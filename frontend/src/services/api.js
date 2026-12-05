@@ -10,15 +10,52 @@ const api = axios.create({
   xsrfHeaderName: 'X-CSRFToken',
   withXSRFToken: true,
 });
-api.interceptors.request.use(config => {
+let csrfToken = '';
+let csrfRequest;
+let refreshRequest;
+async function loadCSRF() {
+  csrfRequest ||= api.get('/api/auth/csrf').then(({ data }) => {
+    if (typeof data.csrf_token !== 'string' || !data.csrf_token) throw new Error('apiUnavailable');
+    csrfToken = data.csrf_token;
+  }).finally(() => { csrfRequest = undefined; });
+  await csrfRequest;
+}
+api.interceptors.request.use(async config => {
   if (!isConfigured) return Promise.reject(new Error('apiNotConfigured'));
+  if (!['get', 'head', 'options'].includes((config.method || 'get').toLowerCase())) {
+    if (!csrfToken) await loadCSRF();
+    config.headers.set('X-CSRFToken', csrfToken);
+  }
   return config;
+});
+api.interceptors.response.use(response => {
+  if (typeof response.data?.csrf_token === 'string') csrfToken = response.data.csrf_token;
+  if (response.config.url === '/api/auth/logout') csrfToken = '';
+  return response;
+}, async error => {
+  const config = error.config;
+  if (!config) throw error;
+  if (error.response?.status === 403 && error.response.data?.detail === 'CSRF verification failed' && !config._csrfRetried) {
+    config._csrfRetried = true;
+    await loadCSRF();
+    return api(config);
+  }
+  if (error.response?.status === 401 && !config._sessionRetried && !/\/auth\/(login|register|refresh|csrf)$/.test(config.url || '')) {
+    config._sessionRetried = true;
+    refreshRequest ||= api.post('/api/auth/refresh', {}).finally(() => { refreshRequest = undefined; });
+    try { await refreshRequest; } catch { throw error; }
+    return api(config);
+  }
+  throw error;
 });
 // Never expose backend traceback/detail strings that may echo submitted content.
 export function apiError(error) {
   if (error?.message === 'apiNotConfigured') return 'apiNotConfigured';
   if (error?.code === 'ECONNABORTED') return 'requestTimeout';
   if (error?.response?.status === 401) return 'sessionExpired';
+  if (error?.response?.status === 403 && error.response.data?.detail === 'Report storage is disabled by the operator') return 'storageUnavailable';
+  if (error?.response?.status === 429) return 'rateLimited';
+  if (error?.response?.status === 503 && error.response.headers?.['x-analysis-status'] === 'UNAVAILABLE') return 'aiServiceUnavailable';
   return 'apiUnavailable';
 }
 export default api;
